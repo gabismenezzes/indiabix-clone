@@ -8,43 +8,42 @@ if (!uri) {
   process.exit(1);
 }
 
-const categorySchema = new Schema(
-  {
-    slug: { type: String, required: true, unique: true, trim: true },
-    title: { type: String, required: true, trim: true },
-    description: { type: String, default: "" },
-    items: { type: [String], default: [] },
-    icon: { type: String, required: true },
-  },
-  { timestamps: true, collection: "categories" },
-);
+const categorySchema = new Schema({
+  slug: { type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 2, maxlength: 80 },
+  title: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
+  description: { type: String, required: true, trim: true, maxlength: 300 },
+  icon: { type: String, required: true, enum: ["gauge", "check", "calendar", "people", "settings", "code", "chart", "brain", "briefcase"] },
+}, { timestamps: true, collection: "categories" });
+categorySchema.index({ title: 1 });
 
-const topicSchema = new Schema(
-  {
-    slug: { type: String, required: true, unique: true, trim: true },
-    title: { type: String, required: true, trim: true },
-    description: { type: String, default: "" },
-    category: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
-  },
-  { timestamps: true, collection: "topics" },
-);
+const topicSchema = new Schema({
+  slug: { type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 2, maxlength: 100 },
+  title: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
+  description: { type: String, required: true, trim: true, maxlength: 500 },
+  category: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
+}, { timestamps: true, collection: "topics" });
+topicSchema.index({ category: 1, title: 1 });
 
-const questionSchema = new Schema(
-  {
-    slug: { type: String, required: true, unique: true, trim: true },
-    topic: { type: Schema.Types.ObjectId, ref: "Topic", required: true, index: true },
-    prompt: { type: String, required: true, trim: true },
-    options: {
-      type: [{ text: { type: String, required: true }, isCorrect: { type: Boolean, required: true } }],
-      required: true,
-      validate: (value) => Array.isArray(value) && value.length >= 2 && value.filter((option) => option.isCorrect).length === 1,
-    },
-    answer: { type: String, required: true },
-    explanation: { type: String, required: true },
-    difficulty: { type: String, enum: ["easy", "medium", "hard"], default: "medium", index: true },
+const optionSchema = new Schema({
+  text: { type: String, required: true, trim: true, minlength: 1, maxlength: 500 },
+  isCorrect: { type: Boolean, required: true, default: false },
+}, { _id: false });
+
+const questionSchema = new Schema({
+  slug: { type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 2, maxlength: 140 },
+  topic: { type: Schema.Types.ObjectId, ref: "Topic", required: true, index: true },
+  prompt: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
+  options: {
+    type: [optionSchema],
+    required: true,
+    validate: (value) => Array.isArray(value) && value.length >= 2 && value.length <= 6 && new Set(value.map((item) => item.text)).size === value.length && value.filter((item) => item.isCorrect).length === 1,
   },
-  { timestamps: true, collection: "questions" },
-);
+  answer: { type: String, required: true, trim: true, maxlength: 500 },
+  explanation: { type: String, required: true, trim: true, minlength: 10, maxlength: 2000 },
+  difficulty: { type: String, enum: ["easy", "medium", "hard"], required: true, default: "medium" },
+}, { timestamps: true, collection: "questions" });
+questionSchema.index({ topic: 1, difficulty: 1, createdAt: -1 });
+questionSchema.index({ topic: 1, slug: 1 });
 
 const Category = models.Category ?? model("Category", categorySchema);
 const Topic = models.Topic ?? model("Topic", topicSchema);
@@ -60,6 +59,69 @@ function slugify(value) {
     .replace(/-{2,}/g, "-");
 }
 
+async function ensureCollectionValidation() {
+  const db = mongoose.connection.db;
+  if (!db) throw new Error("MongoDB connection is not ready.");
+
+  const validators = {
+    categories: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["slug", "title", "description", "icon"],
+        properties: {
+          slug: { bsonType: "string", minLength: 2, maxLength: 80 },
+          title: { bsonType: "string", minLength: 2, maxLength: 120 },
+          description: { bsonType: "string", maxLength: 300 },
+          icon: { enum: ["gauge", "check", "calendar", "people", "settings", "code", "chart", "brain", "briefcase"] },
+        },
+      },
+    },
+    topics: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["slug", "title", "description", "category"],
+        properties: {
+          slug: { bsonType: "string", minLength: 2, maxLength: 100 },
+          title: { bsonType: "string", minLength: 2, maxLength: 160 },
+          description: { bsonType: "string", maxLength: 500 },
+          category: { bsonType: "objectId" },
+        },
+      },
+    },
+    questions: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["slug", "topic", "prompt", "options", "answer", "explanation", "difficulty"],
+        properties: {
+          slug: { bsonType: "string", minLength: 2, maxLength: 140 },
+          topic: { bsonType: "objectId" },
+          prompt: { bsonType: "string", minLength: 10, maxLength: 1000 },
+          options: {
+            bsonType: "array", minItems: 2, maxItems: 6,
+            items: {
+              bsonType: "object",
+              required: ["text", "isCorrect"],
+              properties: {
+                text: { bsonType: "string", minLength: 1, maxLength: 500 },
+                isCorrect: { bsonType: "bool" },
+              },
+            },
+          },
+          answer: { bsonType: "string", minLength: 1, maxLength: 500 },
+          explanation: { bsonType: "string", minLength: 10, maxLength: 2000 },
+          difficulty: { enum: ["easy", "medium", "hard"] },
+        },
+      },
+    },
+  };
+
+  for (const [collection, validator] of Object.entries(validators)) {
+    const exists = await db.listCollections({ name: collection }).hasNext();
+    if (!exists) await db.createCollection(collection);
+    await db.command({ collMod: collection, validator, validationLevel: "strict", validationAction: "error" });
+  }
+}
+
 async function clearCategoryCache() {
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) return;
   try {
@@ -68,25 +130,28 @@ async function clearCategoryCache() {
       token: process.env.UPSTASH_REDIS_REST_TOKEN,
     });
     await redis.del("indiabix:home-categories:v1");
+    await redis.del("indiabix:home-categories:v2");
   } catch (error) {
     console.warn("Could not clear the Upstash category cache:", error.message);
   }
 }
 
 try {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  await Promise.all([
-    Category.syncIndexes(),
-    Topic.syncIndexes(),
-    Question.syncIndexes(),
-  ]);
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 10000,
+    socketTimeoutMS: 30000,
+    maxPoolSize: 50,
+    minPoolSize: 5,
+    maxIdleTimeMS: 300000,
+  });
+  await Promise.all([Category.syncIndexes(), Topic.syncIndexes(), Question.syncIndexes()]);
+  await ensureCollectionValidation();
 
   const categoryMap = new Map();
   for (const seed of categorySeeds) {
-    const topicTitles = topicSeeds.filter((topic) => topic.categorySlug === seed.slug).map((topic) => topic.title);
     const category = await Category.findOneAndUpdate(
       { slug: seed.slug },
-      { $set: { ...seed, items: topicTitles } },
+      { $set: { slug: seed.slug, title: seed.title, description: seed.description, icon: seed.icon } },
       { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true },
     );
     categoryMap.set(seed.slug, category);
@@ -111,9 +176,7 @@ try {
     if (!topic) throw new Error(`Missing topic ${topicSeed.topicSlug} in question seed`);
 
     for (const [index, seed] of topicSeed.questions.entries()) {
-      if (!seed.options.includes(seed.answer)) {
-        throw new Error(`Answer mismatch for question: ${seed.prompt}`);
-      }
+      if (!seed.options.includes(seed.answer)) throw new Error(`Answer mismatch for question: ${seed.prompt}`);
 
       const questionSlug = `${topicSeed.topicSlug}-${slugify(seed.prompt).slice(0, 70) || index + 1}`;
       await Question.findOneAndUpdate(
