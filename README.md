@@ -32,6 +32,29 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+## MongoDB setup
+
+The project uses local MongoDB by default:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/indiabix
+```
+
+MongoDB is seeded automatically before `npm run dev` and `npm run build`:
+
+```bash
+npm run dev
+npm run build
+```
+
+For a manual seed:
+
+```bash
+npm run db:seed
+```
+
+Copy `.env.example` to `.env` and replace `MONGODB_URI` with an Atlas or self-hosted connection string when needed. The Redis variables are optional.
+
 ## Database structure
 
 - `categories` contains the major learning areas and their display metadata.

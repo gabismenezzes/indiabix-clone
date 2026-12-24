@@ -7,10 +7,13 @@ import { defaultCategories, type LearningCategory } from "./categories";
 const CACHE_KEY = "indiabix:home-categories:v2";
 const CACHE_SECONDS = 300;
 
-const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN })
-    : null;
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+const redisConfigured = Boolean(redisUrl && redisToken && !redisUrl.includes("<") && !redisToken.includes("<"));
+
+const redis = redisConfigured
+  ? new Redis({ url: redisUrl!, token: redisToken! })
+  : null;
 
 async function getMongoCategories(): Promise<LearningCategory[] | null> {
   if (!process.env.MONGODB_URI) return null;

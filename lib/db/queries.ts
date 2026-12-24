@@ -2,8 +2,18 @@ import "server-only";
 import { connectMongo } from "./mongodb";
 import { Category, Topic, Question } from "./models";
 
+export async function getTopicBySlug(topicSlug: string) {
+  const connection = await connectMongo();
+  if (!connection) return null;
+  return Topic.findOne(
+    { slug: topicSlug },
+    { _id: 0, slug: 1, title: 1, description: 1 },
+  ).lean().exec();
+}
+
 export async function getTopicsByCategory(categorySlug: string) {
-  await connectMongo();
+  const connection = await connectMongo();
+  if (!connection) return [];
   const category = await Category.findOne(
     { slug: categorySlug },
     { _id: 1 },
@@ -20,7 +30,8 @@ export async function getQuestionsByTopic(
   topicSlug: string,
   options: { difficulty?: "easy" | "medium" | "hard"; limit?: number } = {},
 ) {
-  await connectMongo();
+  const connection = await connectMongo();
+  if (!connection) return [];
   const topic = await Topic.findOne({ slug: topicSlug }, { _id: 1 }).lean();
   if (!topic) return [];
 

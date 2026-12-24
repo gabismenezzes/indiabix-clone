@@ -5,6 +5,8 @@ export const categorySeeds = [
   { slug: "interview", title: "Interview", icon: "people", description: "Placement preparation, interviews, and group discussions." },
   { slug: "engineering", title: "Engineering", icon: "settings", description: "Fundamental practice for major engineering disciplines." },
   { slug: "programming", title: "Programming", icon: "code", description: "Programming concepts, syntax, and problem-solving practice." },
+  { slug: "puzzles", title: "Puzzles & Brain Teasers", icon: "brain", description: "Logic puzzles and pattern-solving challenges." },
+  { slug: "data-analytics", title: "Data Analytics", icon: "chart", description: "Statistics, data quality, SQL, and analytical thinking." },
 ];
 
 export const topicSeeds = [
@@ -20,6 +22,10 @@ export const topicSeeds = [
   { slug: "civil-engineering", title: "Civil Engineering", categorySlug: "engineering", description: "Structural, surveying, and construction fundamentals." },
   { slug: "c-programming", title: "C Programming", categorySlug: "programming", description: "Data types, control flow, pointers, and memory basics." },
   { slug: "database-concepts", title: "Database Concepts", categorySlug: "programming", description: "Relational data modeling, SQL, keys, and transactions." },
+  { slug: "number-puzzles", title: "Number Puzzles", categorySlug: "puzzles", description: "Sequences, digit relationships, and numeric deduction." },
+  { slug: "logical-puzzles", title: "Logical Puzzles", categorySlug: "puzzles", description: "Constraint solving and deduction-based scenarios." },
+  { slug: "statistics-basics", title: "Statistics Basics", categorySlug: "data-analytics", description: "Descriptive statistics and probability fundamentals." },
+  { slug: "sql-analytics", title: "SQL Analytics", categorySlug: "data-analytics", description: "Aggregations, joins, and analytical SQL practice." },
 ];
 
 export const questionSeeds = [
@@ -117,6 +123,38 @@ export const questionSeeds = [
       { prompt: "Which key uniquely identifies each row in a relational table?", options: ["Foreign key", "Primary key", "Composite index", "View"], answer: "Primary key", explanation: "A primary key contains unique, non-null values that identify table rows." },
       { prompt: "Which SQL clause filters grouped rows?", options: ["WHERE", "HAVING", "ORDER BY", "FROM"], answer: "HAVING", explanation: "HAVING filters rows after aggregation, while WHERE filters rows before grouping." },
       { prompt: "Which ACID property ensures committed transactions survive system failures?", options: ["Atomicity", "Consistency", "Isolation", "Durability"], answer: "Durability", explanation: "Durability guarantees that the effects of committed transactions remain after a failure." },
+    ],
+  },
+  {
+    topicSlug: "number-puzzles",
+    questions: [
+      { prompt: "What number comes next in the sequence 1, 4, 9, 16, 25, ?", options: ["30", "35", "36", "49"], answer: "36", explanation: "The sequence contains consecutive perfect squares: 1², 2², 3², 4², 5², and 6² = 36." },
+      { prompt: "If three boxes hold 2, 4, and 8 units, what is the next quantity if the pattern doubles?", options: ["10", "12", "16", "20"], answer: "16", explanation: "Each quantity is twice the preceding quantity, so the next value after 8 is 16." },
+      { prompt: "What is the missing number in 7, 14, 28, ?, 112?", options: ["42", "56", "64", "70"], answer: "56", explanation: "Every number is twice the previous number: 28 × 2 = 56." },
+    ],
+  },
+  {
+    topicSlug: "logical-puzzles",
+    questions: [
+      { prompt: "Three switches control three lamps in another room. You may operate the switches once and then enter the room once. How can you identify every switch?", options: ["Observe only the switches", "Use heat and light together", "Use a clock", "Replace all lamps"], answer: "Use heat and light together", explanation: "Turn one switch on, one on briefly then off, and leave one off. The lit, warm, and cold lamps reveal all three switches." },
+      { prompt: "A cup contains coffee and a separate cup contains the same amount of tea. One spoon of coffee is moved to tea, then one spoon of the mixture returns. Which quantity statement is true?", options: ["More coffee is in tea", "More tea is in coffee", "The removed amounts are equal", "One cup becomes empty"], answer: "The removed amounts are equal", explanation: "The total amount in each cup is restored, so the amount displaced is the same for both liquids even though concentrations differ." },
+      { prompt: "Four cards are labeled A, B, 2, and 3. To test the rule 'even cards have vowel labels', which cards must be checked?", options: ["A and 2", "A and 3", "B and 2", "B and 3"], answer: "A and 2", explanation: "Check whether the vowel card violates the rule and whether the even card lacks a vowel." },
+    ],
+  },
+  {
+    topicSlug: "statistics-basics",
+    questions: [
+      { prompt: "What is the median of 3, 7, 9, 12, 15?", options: ["7", "9", "12", "15"], answer: "9", explanation: "The median is the middle ordered value. With five values, that is 9." },
+      { prompt: "Two independent events have probabilities 0.3 and 0.4. What is the probability both occur?", options: ["0.12", "0.35", "0.70", "1.00"], answer: "0.12", explanation: "For independent events, multiply the probabilities: 0.3 × 0.4 = 0.12." },
+      { prompt: "Which measure is least affected by one extremely large outlier?", options: ["Mean", "Median", "Range", "Sum"], answer: "Median", explanation: "The median is based on the middle position and is generally more resistant to extreme values than the mean." },
+    ],
+  },
+  {
+    topicSlug: "sql-analytics",
+    questions: [
+      { prompt: "Which SQL clause combines rows into summary groups?", options: ["WHERE", "GROUP BY", "HAVING", "LIMIT"], answer: "GROUP BY", explanation: "GROUP BY organizes rows sharing a value so aggregate functions can summarize each group." },
+      { prompt: "Which join returns every row from the left table and matching rows from the right table?", options: ["Inner join", "Left join", "Cross join", "Self join"], answer: "Left join", explanation: "A left join preserves all rows from the left table, filling unmatched right-side values with NULL." },
+      { prompt: "Which function counts non-NULL values in a column?", options: ["SUM", "COUNT", "AVG", "DISTINCT"], answer: "COUNT", explanation: "COUNT(column_name) counts rows whose selected column value is not NULL." },
     ],
   },
 ];

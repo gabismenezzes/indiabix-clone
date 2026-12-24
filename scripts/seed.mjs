@@ -1,4 +1,5 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoosePackage from "mongoose";
+const { Schema, model, models } = mongoosePackage;
 import { Redis } from "@upstash/redis";
 import { categorySeeds, topicSeeds, questionSeeds } from "./seed-data.mjs";
 
@@ -60,7 +61,7 @@ function slugify(value) {
 }
 
 async function ensureCollectionValidation() {
-  const db = mongoose.connection.db;
+  const db = mongoosePackage.connection.db;
   if (!db) throw new Error("MongoDB connection is not ready.");
 
   const validators = {
@@ -123,7 +124,10 @@ async function ensureCollectionValidation() {
 }
 
 async function clearCategoryCache() {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) return;
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!redisUrl || !redisToken || redisUrl.includes("<") || redisToken.includes("<")) return;
+
   try {
     const redis = new Redis({
       url: process.env.UPSTASH_REDIS_REST_URL,
@@ -137,7 +141,7 @@ async function clearCategoryCache() {
 }
 
 try {
-  await mongoose.connect(uri, {
+  await mongoosePackage.connect(uri, {
     serverSelectionTimeoutMS: 10000,
     socketTimeoutMS: 30000,
     maxPoolSize: 50,
@@ -152,7 +156,7 @@ try {
     const category = await Category.findOneAndUpdate(
       { slug: seed.slug },
       { $set: { slug: seed.slug, title: seed.title, description: seed.description, icon: seed.icon } },
-      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true },
     );
     categoryMap.set(seed.slug, category);
   }
@@ -165,7 +169,7 @@ try {
     const topic = await Topic.findOneAndUpdate(
       { slug: seed.slug },
       { $set: { slug: seed.slug, title: seed.title, description: seed.description, category: category._id } },
-      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true },
     );
     topicMap.set(seed.slug, topic);
   }
@@ -179,19 +183,21 @@ try {
       if (!seed.options.includes(seed.answer)) throw new Error(`Answer mismatch for question: ${seed.prompt}`);
 
       const questionSlug = `${topicSeed.topicSlug}-${slugify(seed.prompt).slice(0, 70) || index + 1}`;
+      const optionTexts = [...seed.options];
+      if (optionTexts.length < 5 && !optionTexts.includes("None of these")) optionTexts.push("None of these");
       await Question.findOneAndUpdate(
         { slug: questionSlug },
         {
           $set: {
             topic: topic._id,
             prompt: seed.prompt,
-            options: seed.options.map((text) => ({ text, isCorrect: text === seed.answer })),
+            options: optionTexts.map((text) => ({ text, isCorrect: text === seed.answer })),
             answer: seed.answer,
             explanation: seed.explanation,
             difficulty: seed.difficulty ?? "medium",
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true },
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true },
       );
       questionCount += 1;
     }
@@ -210,5 +216,5 @@ try {
   console.error("Database seeding failed:", error);
   process.exitCode = 1;
 } finally {
-  await mongoose.disconnect();
+  await mongoosePackage.disconnect();
 }

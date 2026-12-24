@@ -1,0 +1,150 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowLeft, CheckCircle2, CircleHelp, Printer, RotateCcw, Share2 } from "lucide-react";
+
+export type ExerciseQuestion = {
+  slug: string;
+  prompt: string;
+  options: { text: string; isCorrect: boolean }[];
+  answer: string;
+  explanation: string;
+  difficulty: string;
+};
+
+export default function ExerciseExperience({
+  topicTitle,
+  topicDescription,
+  questions,
+  databaseError,
+}: {
+  topicTitle: string;
+  topicDescription: string;
+  questions: ExerciseQuestion[];
+  databaseError?: string;
+}) {
+  const [selected, setSelected] = useState<Record<string, number>>({});
+  const [showAnswers, setShowAnswers] = useState(false);
+
+  function reset() {
+    setSelected({});
+    setShowAnswers(false);
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f7f8fa] text-[#172537]">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#4caa08]">
+            <ArrowLeft size={18} /> IndiaBIX
+          </Link>
+          <div className="flex items-center gap-2">
+            <button aria-label="Share topic" onClick={() => navigator.clipboard?.writeText(window.location.href)} className="exercise-icon">
+              <Share2 size={18} />
+            </button>
+            <button aria-label="Print questions" onClick={() => window.print()} className="exercise-icon">
+              <Printer size={18} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[1100px] px-4 py-8">
+        <nav className="mb-5 text-sm text-slate-500">
+          <Link href="/" className="hover:text-[#4caa08]">Home</Link>
+          <span className="mx-2">/</span>
+          <span className="text-slate-700">{topicTitle}</span>
+        </nav>
+
+        <section className="mb-7 rounded-xl border border-slate-200 bg-white px-5 py-5 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#4caa08]">Exercise</p>
+              <h1 className="text-2xl font-bold text-slate-900">{topicTitle}</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{topicDescription}</p>
+            </div>
+            <button onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50">
+              <RotateCcw size={16} /> Reset
+            </button>
+          </div>
+        </section>
+
+        {databaseError ? (
+          <section className="rounded-xl border border-amber-200 bg-amber-50 px-6 py-10 text-center">
+            <CircleHelp size={34} className="mx-auto mb-3 text-amber-600" />
+            <h2 className="font-semibold text-amber-950">Database setup required</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-amber-900">
+              {databaseError}. Add <code className="rounded bg-white px-1.5 py-0.5">MONGODB_URI</code> to <code className="rounded bg-white px-1.5 py-0.5">.env</code>, then run <code className="rounded bg-white px-1.5 py-0.5">npm run db:seed</code> and restart the app.
+            </p>
+          </section>
+        ) : questions.length === 0 ? (
+          <section className="rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center">
+            <CircleHelp size={34} className="mx-auto mb-3 text-slate-400" />
+            <h2 className="font-semibold">No questions are available yet</h2>
+            <p className="mt-1 text-sm text-slate-500">Run the database seeder to add exercises for this topic.</p>
+          </section>
+        ) : (
+          <div className="space-y-5">
+            {questions.map((question, questionIndex) => {
+              const chosenIndex = selected[question.slug];
+
+              return (
+                <article key={question.slug} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <div className="border-b border-slate-100 px-5 py-4">
+                    <p className="font-semibold leading-7 text-slate-900">
+                      <span className="mr-2 text-[#4caa08]">{questionIndex + 1}.</span>
+                      {question.prompt}
+                    </p>
+                  </div>
+                  <div className="space-y-2 px-5 py-4">
+                    {question.options.map((option, optionIndex) => {
+                      const letters = ["A", "B", "C", "D", "E"];
+                      const isChosen = chosenIndex === optionIndex;
+                      const reveal = showAnswers || isChosen;
+                      const isCorrect = option.isCorrect;
+                      const isWrong = isChosen && !isCorrect;
+                      return (
+                        <button
+                          key={`${question.slug}-${optionIndex}`}
+                          type="button"
+                          onClick={() => setSelected((current) => ({ ...current, [question.slug]: optionIndex }))}
+                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] transition ${
+                            isCorrect && reveal
+                              ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                              : isWrong
+                                ? "bg-red-50 text-red-800 ring-1 ring-red-200"
+                                : isChosen
+                                  ? "bg-blue-50 text-blue-900 ring-1 ring-blue-200"
+                                  : "hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${isCorrect && reveal ? "border-emerald-600 bg-emerald-600 text-white" : isWrong ? "border-red-500 bg-red-500 text-white" : "border-slate-300 text-slate-700"}`}>
+                            {letters[optionIndex]}
+                          </span>
+                          <span className="flex-1">{option.text}</span>
+                          {isCorrect && reveal && <CheckCircle2 size={18} className="text-emerald-600" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {(showAnswers || chosenIndex !== undefined) && (
+                    <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-sm">
+                      <p className="font-semibold text-slate-800">Answer: {question.answer}</p>
+                      <p className="mt-1 leading-6 text-slate-600">{question.explanation}</p>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+
+            <button onClick={() => setShowAnswers(true)} className="w-full rounded-lg bg-[#243b53] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#172537]">
+              Show all answers
+            </button>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

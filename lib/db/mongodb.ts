@@ -7,9 +7,14 @@ declare global {
   var mongoConnection: Promise<typeof mongoose> | undefined;
 }
 
-export async function connectMongo(): Promise<typeof mongoose> {
+export function isMongoConfigured() {
+  return Boolean(process.env.MONGODB_URI);
+}
+
+export async function connectMongo(): Promise<typeof mongoose | null> {
   if (!MONGODB_URI) {
-    throw new Error("MONGODB_URI is not configured.");
+    console.warn("MONGODB_URI is not configured; database-backed content is unavailable.");
+    return null;
   }
 
   if (mongoose.connection.readyState === 1) return mongoose;

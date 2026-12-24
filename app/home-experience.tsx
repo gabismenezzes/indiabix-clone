@@ -45,6 +45,16 @@ import { motion } from "motion/react";
 import Lenis from "lenis";
 import type { CategoryIcon, LearningCategory } from "../lib/categories";
 
+function topicSlug(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .replace(/-{2,}/g, "-");
+}
+
 const iconByName = {
   gauge: CircleGauge,
   check: Check,
@@ -261,7 +271,7 @@ export default function HomeExperience({
                   {section.map((item) => (
                     <li key={item.label}>
                       <a
-                        href={`#${item.label.toLowerCase().replace(/ /g, "-")}`}
+                        href={item.label === "Home" ? "/" : item.label === "Aptitude" ? "#practice-categories" : `/topics/${topicSlug(item.label)}`}
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700"
                       >
@@ -348,7 +358,7 @@ export default function HomeExperience({
                   {matchingItems.map((item) => (
                     <li key={item}>
                       <a
-                        href={`#${category.slug}`}
+                        href={`/topics/${topicSlug(item)}`}
                         className="inline-flex items-center gap-[9px] text-[16px] leading-6 text-[#172537] transition-colors hover:text-[#4caa08]"
                       >
                         <ChevronRight size={14} strokeWidth={2.2} className="shrink-0 text-[#173148]" />
