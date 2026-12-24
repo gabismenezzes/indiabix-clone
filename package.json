@@ -8,8 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "node --env-file=.env scripts/seed.mjs",
-    "seed": "npm run db:seed",
-    "cache:clear": "node --env-file=.env scripts/clear-cache.mjs"
+    "seed": "npm run db:seed"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",

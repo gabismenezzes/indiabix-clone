@@ -131,7 +131,6 @@ async function clearCategoryCache() {
     });
     await redis.del("indiabix:home-categories:v1");
     await redis.del("indiabix:home-categories:v2");
-    await redis.del("indiabix:home-categories:v3");
   } catch (error) {
     console.warn("Could not clear the Upstash category cache:", error.message);
   }

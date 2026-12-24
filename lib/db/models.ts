@@ -1,6 +1,5 @@
 import "server-only";
 import { Schema, model, models, type InferSchemaType } from "mongoose";
-import { invalidateHomeCategories } from "../cache/redis-cache";
 
 const categorySchema = new Schema(
   {
@@ -60,14 +59,6 @@ const questionSchema = new Schema(
 
 questionSchema.index({ topic: 1, difficulty: 1, createdAt: -1 });
 questionSchema.index({ topic: 1, slug: 1 });
-
-for (const schema of [categorySchema, topicSchema]) {
-  for (const operation of ["save", "insertMany", "findOneAndUpdate", "updateOne", "updateMany", "findOneAndReplace", "findOneAndDelete", "deleteOne", "deleteMany"] as const) {
-    schema.post(operation, async function () {
-      await invalidateHomeCategories();
-    });
-  }
-}
 
 export type CategoryDocument = InferSchemaType<typeof categorySchema>;
 export type TopicDocument = InferSchemaType<typeof topicSchema>;
