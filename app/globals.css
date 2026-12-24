@@ -23,19 +23,12 @@ body {
 .app-shell { background: #fff; color: #172537; transition: background-color 180ms ease, color 180ms ease; }
 .app-shell.is-dark { background: #111827; color: #e5e7eb; }
 .app-shell.is-dark header { background: #1d2735; }
-.app-shell.is-dark header span,
-.app-shell.is-dark header button,
-.app-shell.is-dark header svg { color: #e5e7eb; }
 .app-shell.is-dark .search-box { border-color: #445164; background: #172131; }
-.app-shell.is-dark .search-box input,
-.app-shell.is-dark main p,
-.app-shell.is-dark .category-card a { color: #e5e7eb; }
 .app-shell.is-dark .category-card { border-color: #344154; background: #1d2735; }
-.app-shell.is-dark .category-card h2 { color: #8bd63e; }
 .app-shell.is-dark .category-card > svg { color: #2b3747; }
 .app-shell.is-dark footer { border-color: #344154; }
 .app-shell.is-dark > header { border-color: #344154; background: #1d2735; }
-.app-shell.is-dark .exercise-icon { border-color: #445164; color: #e5e7eb; background: #172131; }
+.app-shell.is-dark .exercise-icon { border-color: #445164; background: #172131; }
 .app-shell.is-dark .exercise-icon:hover { background: #2b3747; }
 .app-shell.is-dark .bg-white { background-color: #1d2735; }
 .app-shell.is-dark section,
@@ -44,10 +37,6 @@ body {
 .app-shell.is-dark .border-slate-200,
 .app-shell.is-dark .border-slate-300 { border-color: #344154; }
 .app-shell.is-dark .bg-slate-50 { background-color: #172131; }
-.app-shell.is-dark .text-slate-900,
-.app-shell.is-dark .text-slate-800,
-.app-shell.is-dark .text-slate-700,
-.app-shell.is-dark .text-slate-600 { color: #e5e7eb; }
 .app-shell.is-dark .hover\:bg-slate-50:hover { background-color: #2b3747; }
 
 .icon-button {
@@ -59,7 +48,6 @@ body {
   justify-content: center;
   border: 0;
   border-radius: 12px;
-  color: #172537;
   background: transparent;
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -77,7 +65,6 @@ body {
   justify-content: center;
   border: 1px solid #e2e8f0;
   border-radius: 9px;
-  color: #334155;
   background: #fff;
 }
 .exercise-icon:hover { background: #f1f5f9; }

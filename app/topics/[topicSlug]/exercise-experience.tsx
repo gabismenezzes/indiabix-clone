@@ -59,7 +59,7 @@ export default function ExerciseExperience({
         <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#4caa08]"
+            className={`inline-flex items-center gap-2 text-sm font-semibold ${darkMode ? "text-lime-400" : "text-[#4caa08]"}`}
           >
             <ArrowLeft size={18} /> IndiaBIX
           </Link>
@@ -67,21 +67,21 @@ export default function ExerciseExperience({
             <button
               aria-label="Share topic"
               onClick={() => navigator.clipboard?.writeText(window.location.href)}
-              className="exercise-icon"
+              className={`exercise-icon ${darkMode ? "text-slate-100" : "text-slate-700"}`}
             >
               <Share2 size={18} />
             </button>
             <button
               aria-label="Print questions"
               onClick={() => window.print()}
-              className="exercise-icon"
+              className={`exercise-icon ${darkMode ? "text-slate-100" : "text-slate-700"}`}
             >
               <Printer size={18} />
             </button>
             <button
                 onClick={toggleDarkMode}
                 aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-                className="exercise-icon"
+                className={`exercise-icon ${darkMode ? "text-slate-100" : "text-slate-700"}`}
               >
                 <Contrast size={18} />
               </button>
@@ -108,8 +108,8 @@ export default function ExerciseExperience({
         {sections.length > 0 && (
           <section className="mb-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
-              <Filter size={16} className="text-slate-500" />
-              <span className="text-sm font-medium text-slate-600">Filter</span>
+              <Filter size={16} className={darkMode ? "text-slate-300" : "text-slate-500"} />
+              <span className={`text-sm font-medium ${darkMode ? "text-slate-200" : "text-slate-600"}`}>Filter</span>
             </div>
             <div className="grid grid-cols-1 gap-x-10 gap-y-1 px-5 py-4 sm:grid-cols-2">
               {sections.map((section) => {
@@ -123,7 +123,9 @@ export default function ExerciseExperience({
                     className={`flex items-center gap-2.5 rounded-lg px-2 py-2.5 text-left text-[15px] transition ${
                       isSelected
                         ? "bg-emerald-50 text-[#3d8f06]"
-                        : "text-slate-700 hover:bg-slate-50"
+                        : darkMode
+                          ? "text-slate-200 hover:bg-slate-700"
+                          : "text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     <Folder
@@ -145,9 +147,9 @@ export default function ExerciseExperience({
 
         {/* Título do exercício atual */}
         {sections.length > 0 && selectedSection && (
-          <h1 className="mb-6 text-xl font-medium text-slate-900">
+          <h1 className={`mb-6 text-xl font-medium ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
             <span className="font-semibold">Exercise : </span>
-            <span className="text-[#4caa08]">
+            <span className={darkMode ? "text-lime-400" : "text-[#4caa08]"}>
               {topicTitle} -{" "}
               {sections.find((s) => s.slug === selectedSection)?.title}
             </span>
@@ -170,7 +172,7 @@ export default function ExerciseExperience({
           <section className="rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center">
             <CircleHelp size={34} className="mx-auto mb-3 text-slate-400" />
             <h2 className="font-semibold">No questions are available yet</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className={`mt-1 text-sm ${darkMode ? "text-slate-300" : "text-slate-500"}`}>
               Run the database seeder to add exercises for this topic.
             </p>
           </section>
@@ -185,7 +187,7 @@ export default function ExerciseExperience({
                   className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
                 >
                   <div className="border-b border-slate-100 px-5 py-4">
-                    <p className="font-semibold leading-7 text-slate-900">
+                    <p className={`font-semibold leading-7 ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                       <span className="mr-2 text-[#4caa08]">
                         {questionIndex + 1}.
                       </span>
@@ -226,7 +228,9 @@ export default function ExerciseExperience({
                                 ? "border-emerald-600 bg-emerald-600 text-white"
                                 : isWrong
                                   ? "border-red-500 bg-red-500 text-white"
-                                  : "border-slate-300 text-slate-700"
+                                  : darkMode
+                                    ? "border-slate-500 text-slate-200"
+                                    : "border-slate-300 text-slate-700"
                             }`}
                           >
                             {letters[optionIndex]}
@@ -242,10 +246,10 @@ export default function ExerciseExperience({
 
                   {(showAnswers || chosenIndex !== undefined) && (
                     <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 text-sm">
-                      <p className="font-semibold text-slate-800">
+                      <p className={`font-semibold ${darkMode ? "text-slate-100" : "text-slate-800"}`}>
                         Answer: {question.answer}
                       </p>
-                      <p className="mt-1 leading-6 text-slate-600">
+                      <p className={`mt-1 leading-6 ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
                         {question.explanation}
                       </p>
                     </div>
