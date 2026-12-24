@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #172537;
 }
 
 @theme inline {
@@ -12,15 +12,53 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+.app-shell { background: #fff; color: #172537; transition: background-color 180ms ease, color 180ms ease; }
+.app-shell.is-dark { background: #111827; color: #e5e7eb; }
+.app-shell.is-dark header { background: #1d2735; }
+.app-shell.is-dark header span,
+.app-shell.is-dark header button,
+.app-shell.is-dark header svg { color: #e5e7eb; }
+.app-shell.is-dark .search-box { border-color: #445164; background: #172131; }
+.app-shell.is-dark .search-box input,
+.app-shell.is-dark main p,
+.app-shell.is-dark .category-card a { color: #e5e7eb; }
+.app-shell.is-dark .category-card { border-color: #344154; background: #1d2735; }
+.app-shell.is-dark .category-card h2 { color: #8bd63e; }
+.app-shell.is-dark .category-card > svg { color: #2b3747; }
+.app-shell.is-dark footer { border-color: #344154; }
+
+.icon-button {
+  display: inline-flex;
+  width: 46px;
+  height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  color: #172537;
+  background: transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.icon-button:hover { background: #e8e8e8; }
+.category-card { transition: opacity 450ms ease, transform 450ms ease, box-shadow 180ms ease; }
+.category-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0, 0, 0, .13); }
+.reveal-ready [data-reveal] { opacity: 0; transform: translateY(14px); }
+.reveal-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 639px) {
+  .icon-button { width: 38px; }
+  .category-card { min-height: 220px; padding-left: 24px; padding-right: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

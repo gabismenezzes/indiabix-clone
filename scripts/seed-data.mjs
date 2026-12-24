@@ -1,0 +1,122 @@
+export const categorySeeds = [
+  { slug: "general-aptitude", title: "General Aptitude", icon: "gauge", description: "Core quantitative, arithmetic, and data-analysis skills." },
+  { slug: "verbal-reasoning", title: "Verbal and Reasoning", icon: "check", description: "Language comprehension and analytical reasoning practice." },
+  { slug: "current-affairs", title: "Current Affairs & GK", icon: "calendar", description: "General knowledge, public affairs, and everyday science." },
+  { slug: "interview", title: "Interview", icon: "people", description: "Placement preparation, interviews, and group discussions." },
+  { slug: "engineering", title: "Engineering", icon: "settings", description: "Fundamental practice for major engineering disciplines." },
+  { slug: "programming", title: "Programming", icon: "code", description: "Programming concepts, syntax, and problem-solving practice." },
+];
+
+export const topicSeeds = [
+  { slug: "arithmetic-aptitude", title: "Arithmetic Aptitude", categorySlug: "general-aptitude", description: "Percentages, ratios, averages, and time-and-work questions." },
+  { slug: "data-interpretation", title: "Data Interpretation", categorySlug: "general-aptitude", description: "Tables, charts, and quantitative data analysis." },
+  { slug: "verbal-ability", title: "Verbal Ability", categorySlug: "verbal-reasoning", description: "Grammar, vocabulary, sentence structure, and comprehension." },
+  { slug: "logical-reasoning", title: "Logical Reasoning", categorySlug: "verbal-reasoning", description: "Patterns, arrangements, deductions, and puzzles." },
+  { slug: "current-affairs", title: "Current Affairs", categorySlug: "current-affairs", description: "Recent public, civic, economic, and international developments." },
+  { slug: "general-science", title: "General Science", categorySlug: "current-affairs", description: "Foundational science concepts for competitive examinations." },
+  { slug: "hr-interview", title: "HR Interview", categorySlug: "interview", description: "Behavioural questions and professional communication." },
+  { slug: "placement-papers", title: "Placement Papers", categorySlug: "interview", description: "Common aptitude and interview patterns from placement rounds." },
+  { slug: "mechanical-engineering", title: "Mechanical Engineering", categorySlug: "engineering", description: "Core principles of mechanics, materials, and thermodynamics." },
+  { slug: "civil-engineering", title: "Civil Engineering", categorySlug: "engineering", description: "Structural, surveying, and construction fundamentals." },
+  { slug: "c-programming", title: "C Programming", categorySlug: "programming", description: "Data types, control flow, pointers, and memory basics." },
+  { slug: "database-concepts", title: "Database Concepts", categorySlug: "programming", description: "Relational data modeling, SQL, keys, and transactions." },
+];
+
+export const questionSeeds = [
+  {
+    topicSlug: "arithmetic-aptitude",
+    questions: [
+      { prompt: "A shop offers a 20% discount, and an item originally costs ₹500. What is the sale price?", options: ["₹380", "₹400", "₹420", "₹450"], answer: "₹400", explanation: "The discount is 20% of ₹500, which is ₹100. Subtracting ₹100 leaves ₹400." },
+      { prompt: "The ratio of two numbers is 3:5 and their sum is 64. What is the larger number?", options: ["24", "32", "40", "48"], answer: "40", explanation: "Eight ratio parts equal 64, so one part is 8. The larger number is 5 × 8 = 40." },
+      { prompt: "Averages of five values are 18, 20, 22, 24, and 26. What is the overall average?", options: ["20", "22", "24", "26"], answer: "22", explanation: "The five values form an equally spaced sequence, so their mean is the middle value, 22." },
+    ],
+  },
+  {
+    topicSlug: "data-interpretation",
+    questions: [
+      { prompt: "A table shows 40, 50, 60, and 70 units sold over four months. What is the average monthly sale?", options: ["55", "60", "65", "70"], answer: "55", explanation: "The total is 220 units. Dividing by four months gives an average of 55 units." },
+      { prompt: "Sales rise from 80 to 100 units. What is the percentage increase?", options: ["20%", "25%", "30%", "40%"], answer: "25%", explanation: "The increase is 20 units on a base of 80 units: (20 ÷ 80) × 100 = 25%." },
+      { prompt: "Revenue shares are 20%, 30%, 25%, and 25%. If revenue is ₹400,000, what is the third share?", options: ["₹80,000", "₹100,000", "₹120,000", "₹140,000"], answer: "₹100,000", explanation: "25% of ₹400,000 is ₹100,000." },
+    ],
+  },
+  {
+    topicSlug: "verbal-ability",
+    questions: [
+      { prompt: "Choose the word closest in meaning to 'concise'.", options: ["Lengthy", "Brief", "Detailed", "Confusing"], answer: "Brief", explanation: "Concise means giving much information clearly in few words, so brief is the closest meaning." },
+      { prompt: "Select the correct sentence.", options: ["The team are ready for the presentation.", "The team is ready for the presentation.", "The team were been ready.", "The team have ready."], answer: "The team is ready for the presentation.", explanation: "When team is treated as one collective unit, the singular verb is is." },
+      { prompt: "Choose the antonym of 'scarce'.", options: ["Rare", "Limited", "Abundant", "Unsteady"], answer: "Abundant", explanation: "Scarce means insufficient or hard to find; abundant means available in large quantity." },
+    ],
+  },
+  {
+    topicSlug: "logical-reasoning",
+    questions: [
+      { prompt: "Find the next number: 2, 6, 12, 20, 30, ...", options: ["38", "40", "42", "44"], answer: "42", explanation: "Differences are 4, 6, 8, 10; the next difference is 12, so 30 + 12 = 42." },
+      { prompt: "All roses are flowers. All flowers need sunlight. Which conclusion follows?", options: ["All sunlight is roses.", "All roses need sunlight.", "No flowers are roses.", "No roses need sunlight."], answer: "All roses need sunlight.", explanation: "Roses belong to flowers, and all flowers need sunlight, so the conclusion is valid." },
+      { prompt: "A, B, C are seated in a row. B is in the middle. Which arrangement is possible?", options: ["A-C-B", "C-B-A", "B-A-C", "B-C-A"], answer: "C-B-A", explanation: "C-B-A places B in the middle, while either C or A can occupy the two outside seats." },
+    ],
+  },
+  {
+    topicSlug: "current-affairs",
+    questions: [
+      { prompt: "Which body is primarily responsible for preparing India's Union Budget?", options: ["Reserve Bank of India", "Ministry of Finance", "NITI Aayog", "Election Commission"], answer: "Ministry of Finance", explanation: "The Union Budget is prepared under the Ministry of Finance and presented to Parliament." },
+      { prompt: "Which international observance is dedicated to environmental protection every 5 June?", options: ["Earth Day", "World Environment Day", "Wildlife Day", "Ocean Day"], answer: "World Environment Day", explanation: "World Environment Day is observed annually on 5 June." },
+      { prompt: "A central bank mainly manages which of the following?", options: ["Railway fares", "National monetary policy", "Municipal waste", "University exams"], answer: "National monetary policy", explanation: "Central banks manage monetary policy, currency stability, and the banking system." },
+    ],
+  },
+  {
+    topicSlug: "general-science",
+    questions: [
+      { prompt: "What is the basic unit of an element?", options: ["Molecule", "Atom", "Cell", "Compound"], answer: "Atom", explanation: "An atom is the smallest unit of an element that retains its chemical properties." },
+      { prompt: "Which energy conversion occurs in a solar photovoltaic panel?", options: ["Light to electricity", "Heat to sound", "Motion to light", "Chemical to motion"], answer: "Light to electricity", explanation: "Photovoltaic cells convert sunlight directly into electrical energy." },
+      { prompt: "Plants absorb which gas during photosynthesis?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], answer: "Carbon dioxide", explanation: "Plants use carbon dioxide, water, and light energy to produce glucose and oxygen." },
+    ],
+  },
+  {
+    topicSlug: "hr-interview",
+    questions: [
+      { prompt: "What is the strongest structure for an answer about a past challenge?", options: ["Give a long personal history", "Use situation, action, and result", "Avoid specific outcomes", "Describe a colleague's failure"], answer: "Use situation, action, and result", explanation: "The STAR structure gives enough context, explains your action, and shows measurable results." },
+      { prompt: "Which response best demonstrates teamwork?", options: ["I avoid every group task.", "I credit the team and explain my contribution.", "I only discuss who made mistakes.", "I claim all success for myself."], answer: "I credit the team and explain my contribution.", explanation: "Good teamwork answers recognize shared effort while honestly describing individual responsibility." },
+      { prompt: "What should you do first when asked for your salary expectation?", options: ["Demand the highest figure", "Research the role and market range", "Refuse to discuss compensation", "Mention a family expense"], answer: "Research the role and market range", explanation: "Market research provides a professional basis for a range that reflects the role and your experience." },
+    ],
+  },
+  {
+    topicSlug: "placement-papers",
+    questions: [
+      { prompt: "If a train travels 180 km in 3 hours, what is its average speed?", options: ["45 km/h", "60 km/h", "75 km/h", "90 km/h"], answer: "60 km/h", explanation: "Average speed is total distance divided by total time: 180 ÷ 3 = 60 km/h." },
+      { prompt: "A work takes 12 days for 3 workers. How long should 6 equally efficient workers take?", options: ["3 days", "6 days", "12 days", "24 days"], answer: "6 days", explanation: "Doubling the workers halves the time, assuming equal efficiency, so 12 ÷ 2 = 6 days." },
+      { prompt: "A number is divisible by 3. Which property must it have?", options: ["It ends in 3", "Its digits sum to a multiple of 3", "It is an even number", "Its last two digits are 25"], answer: "Its digits sum to a multiple of 3", explanation: "The divisibility rule for 3 is that the sum of the digits is divisible by 3." },
+    ],
+  },
+  {
+    topicSlug: "mechanical-engineering",
+    questions: [
+      { prompt: "Which law states that force equals mass times acceleration?", options: ["Newton's first law", "Newton's second law", "Hooke's law", "Boyle's law"], answer: "Newton's second law", explanation: "Newton's second law is F = ma, relating net force, mass, and acceleration." },
+      { prompt: "What quantity is represented by stress divided by strain within the elastic limit?", options: ["Power", "Young's modulus", "Viscosity", "Thermal conductivity"], answer: "Young's modulus", explanation: "Young's modulus is the ratio of tensile stress to tensile strain in the elastic region." },
+      { prompt: "Which mode transfers heat by bulk fluid motion?", options: ["Conduction", "Convection", "Radiation", "Insulation"], answer: "Convection", explanation: "Convection is heat transfer through the movement of a fluid or gas." },
+    ],
+  },
+  {
+    topicSlug: "civil-engineering",
+    questions: [
+      { prompt: "Which material is commonly used to increase tensile strength in concrete?", options: ["Sand", "Steel reinforcement", "Clay", "Timber"], answer: "Steel reinforcement", explanation: "Concrete is strong in compression but weak in tension, while reinforced steel resists tensile forces." },
+      { prompt: "What does a levelling instrument primarily measure?", options: ["Relative elevation", "Wind speed", "Concrete strength", "Traffic volume"], answer: "Relative elevation", explanation: "Levelling establishes differences in height and elevations between survey points." },
+      { prompt: "Which load acts due to the weight of a structure itself?", options: ["Live load", "Dead load", "Wind load", "Seismic load"], answer: "Dead load", explanation: "Dead load is the permanent weight of structural members and fixed building components." },
+    ],
+  },
+  {
+    topicSlug: "c-programming",
+    questions: [
+      { prompt: "Which C keyword declares a variable that cannot be modified after initialization?", options: ["static", "const", "volatile", "extern"], answer: "const", explanation: "const indicates a value that should not be modified through that object after initialization." },
+      { prompt: "What does a pointer variable store?", options: ["Another pointer's name", "A memory address", "A function return", "Only integer values"], answer: "A memory address", explanation: "A pointer stores the address of an object or function rather than the referenced value itself." },
+      { prompt: "Which operator retrieves the value stored at a pointer address?", options: ["&", "*", "->", "%"], answer: "*", explanation: "The dereference operator * accesses the value at the address held by a pointer." },
+    ],
+  },
+  {
+    topicSlug: "database-concepts",
+    questions: [
+      { prompt: "Which key uniquely identifies each row in a relational table?", options: ["Foreign key", "Primary key", "Composite index", "View"], answer: "Primary key", explanation: "A primary key contains unique, non-null values that identify table rows." },
+      { prompt: "Which SQL clause filters grouped rows?", options: ["WHERE", "HAVING", "ORDER BY", "FROM"], answer: "HAVING", explanation: "HAVING filters rows after aggregation, while WHERE filters rows before grouping." },
+      { prompt: "Which ACID property ensures committed transactions survive system failures?", options: ["Atomicity", "Consistency", "Isolation", "Durability"], answer: "Durability", explanation: "Durability guarantees that the effects of committed transactions remain after a failure." },
+    ],
+  },
+];

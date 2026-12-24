@@ -1,3 +1,45 @@
+# IndiaBIX Clone
+
+## Local development
+
+1. Create an environment file:
+
+```bash
+cp .env.example .env
+```
+
+2. Set `MONGODB_URI` to a MongoDB database connection string. Redis variables are optional.
+
+3. Seed the database:
+
+```bash
+npm run db:seed
+```
+
+You can also run the alias:
+
+```bash
+npm run seed
+```
+
+The seeder is repeatable. Categories, topics, and questions use stable slugs and `upsert`, so rerunning it updates seed records instead of creating duplicates. It adds realistic sample records for aptitude, reasoning, general knowledge, interviews, engineering, and programming.
+
+4. Start the application:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## Database structure
+
+- `categories` contains the major learning areas and their display metadata.
+- `topics` references a category and contains a focused learning subject.
+- `questions` references a topic and stores four MCQ options, exactly one correct answer, and an explanation.
+
+The seed script is in `scripts/seed.mjs`, with source data in `scripts/seed-data.mjs`.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
