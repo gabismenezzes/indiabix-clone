@@ -41,7 +41,6 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { motion } from "motion/react";
 import Lenis from "lenis";
 import type { CategoryIcon, LearningCategory } from "../lib/categories";
 
@@ -125,10 +124,13 @@ export default function HomeExperience({
   }, [categories, query]);
 
   useEffect(() => {
+    let lenis: Lenis | null = null;
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = prefersReducedMotion
-      ? null
-      : new Lenis({ autoRaf: true, anchors: true, smoothWheel: true });
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({ autoRaf: true, anchors: true, smoothWheel: true });
+    }
+
     const cards = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver(
       (entries) => {
@@ -301,14 +303,9 @@ export default function HomeExperience({
 
       <main id="home" className="mx-auto w-full max-w-[1600px] px-4 pb-14 pt-[22px] sm:px-6">
         <section className="mb-[19px]">
-          <motion.h1
-            initial={{ opacity: 0, y: 7 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.38, ease: "easeOut" }}
-            className="mb-[5px] text-[22px] font-semibold leading-7 tracking-[-0.35px] text-[#4caa08]"
-          >
+          <h1 className="mb-[5px] text-[22px] font-semibold leading-7 tracking-[-0.35px] text-[#4caa08]">
             Welcome to IndiaBIX.Com!
-          </motion.h1>
+          </h1>
           <p className="text-[16px] leading-6 text-[#172537]">
             Aptitude questions and answers for your placement interviews and competitive exams!
           </p>

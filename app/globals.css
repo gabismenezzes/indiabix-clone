@@ -66,6 +66,10 @@ body {
   background: #fff;
 }
 .exercise-icon:hover { background: #f1f5f9; }
+.exercise-question {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
 
 @media (max-width: 639px) {
   .icon-button { width: 38px; }

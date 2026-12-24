@@ -289,7 +289,28 @@ try {
     Question.countDocuments({ topic: { $in: [...topicMap.values()].map((topic) => topic._id) } }),
   ]);
 
-  console.log(`Seed complete: ${counts[0]} categories, ${counts[1]} topics, ${counts[2]} questions (${questionCount} upserts).`);
+  const topicIds = [...topicMap.values()].map((topic) => topic._id);
+  const topicCounts = await Promise.all(
+    [...topicMap.values()].map(async (topic) => ({
+      slug: topic.slug,
+      count: await Question.countDocuments({ topic: topic._id }),
+    })),
+  );
+  const invalidTopics = topicCounts.filter((topic) => topic.count !== 5);
+  if (invalidTopics.length) {
+    throw new Error(`Repeatability check failed: topics not at exactly five questions: ${invalidTopics.map((topic) => `${topic.slug}=${topic.count}`).join(", ")}`);
+  }
+
+  const duplicates = await Question.aggregate([
+    { $match: { topic: { $in: topicIds } } },
+    { $group: { _id: "$slug", count: { $sum: 1 } } },
+    { $match: { count: { $gt: 1 } } },
+  ]);
+  if (duplicates.length) {
+    throw new Error(`Repeatability check failed: duplicate question slugs: ${duplicates.map((item) => item._id).join(", ")}`);
+  }
+
+  console.log(`Seed complete: ${counts[0]} categories, ${counts[1]} topics, ${counts[2]} questions (${questionCount} upserts). Repeatability check passed: 5 questions per topic, no duplicate slugs.`);
 } catch (error) {
   console.error("Database seeding failed:", error);
   process.exitCode = 1;
