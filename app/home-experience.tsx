@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import Lenis from "lenis";
 import type { CategoryIcon, LearningCategory } from "../lib/categories";
+import { useDarkMode } from "../lib/use-dark-mode";
 
 function topicSlug(value: string) {
   return value
@@ -110,7 +111,7 @@ export default function HomeExperience({
 }) {
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const { darkMode, toggleDarkMode } = useDarkMode();
   const [notice, setNotice] = useState("");
 
   const visibleCategories = useMemo(() => {
@@ -211,7 +212,7 @@ export default function HomeExperience({
             <Share2 size={19} fill="currentColor" strokeWidth={1.6} />
           </button>
           <button
-            onClick={() => setDarkMode((active) => !active)}
+            onClick={toggleDarkMode}
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             className="icon-button"
           >
@@ -290,7 +291,7 @@ export default function HomeExperience({
 
           <div className="mt-4 border-t border-slate-200 pt-4">
             <button
-              onClick={() => setDarkMode((active) => !active)}
+              onClick={toggleDarkMode}
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
             >

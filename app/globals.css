@@ -34,6 +34,21 @@ body {
 .app-shell.is-dark .category-card h2 { color: #8bd63e; }
 .app-shell.is-dark .category-card > svg { color: #2b3747; }
 .app-shell.is-dark footer { border-color: #344154; }
+.app-shell.is-dark > header { border-color: #344154; background: #1d2735; }
+.app-shell.is-dark .exercise-icon { border-color: #445164; color: #e5e7eb; background: #172131; }
+.app-shell.is-dark .exercise-icon:hover { background: #2b3747; }
+.app-shell.is-dark .bg-white { background-color: #1d2735; }
+.app-shell.is-dark section,
+.app-shell.is-dark article { border-color: #344154; background-color: #1d2735; }
+.app-shell.is-dark .border-slate-100,
+.app-shell.is-dark .border-slate-200,
+.app-shell.is-dark .border-slate-300 { border-color: #344154; }
+.app-shell.is-dark .bg-slate-50 { background-color: #172131; }
+.app-shell.is-dark .text-slate-900,
+.app-shell.is-dark .text-slate-800,
+.app-shell.is-dark .text-slate-700,
+.app-shell.is-dark .text-slate-600 { color: #e5e7eb; }
+.app-shell.is-dark .hover\:bg-slate-50:hover { background-color: #2b3747; }
 
 .icon-button {
   display: inline-flex;

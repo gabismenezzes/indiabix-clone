@@ -9,8 +9,10 @@ import {
   Filter,
   Folder,
   Printer,
+  Contrast,
   Share2,
 } from "lucide-react";
+import { useDarkMode } from "../../../lib/use-dark-mode";
 
 export type ExerciseSection = { slug: string; title: string };
 
@@ -41,12 +43,18 @@ export default function ExerciseExperience({
     sections[0]?.slug ?? null
   );
 
+  const { darkMode, toggleDarkMode } = useDarkMode();
+
   const visibleQuestions = selectedSection
     ? questions.filter((question) => question.section === selectedSection)
     : [];
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] text-[#172537]">
+    <main
+      className={`app-shell min-h-screen bg-[#f7f8fa] text-[#172537] ${
+        darkMode ? "is-dark" : ""
+      }`}
+    >
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-[1100px] items-center justify-between px-4">
           <Link
@@ -70,29 +78,39 @@ export default function ExerciseExperience({
             >
               <Printer size={18} />
             </button>
+            <button
+                onClick={toggleDarkMode}
+                aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+                className="exercise-icon"
+              >
+                <Contrast size={18} />
+              </button>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-[1100px] px-4 py-8">
-        <nav className="mb-5 text-sm text-slate-500">
+        <nav
+            className={`mb-5 text-sm ${
+              darkMode ? "text-slate-400" : "text-slate-500"
+            }`}
+          >
+
           <Link href="/" className="hover:text-[#4caa08]">
             Home
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-slate-700">{topicTitle}</span>
+          <span className={darkMode ? "text-slate-200" : "text-slate-700"}>
+            {topicTitle}
+          </span>
         </nav>
 
-        {/* ===== SEÇÕES NO LAYOUT DA IMAGEM ===== */}
         {sections.length > 0 && (
           <section className="mb-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            {/* Cabeçalho "Filter" */}
             <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
               <Filter size={16} className="text-slate-500" />
               <span className="text-sm font-medium text-slate-600">Filter</span>
             </div>
-
-            {/* Grid de 2 colunas com pastas */}
             <div className="grid grid-cols-1 gap-x-10 gap-y-1 px-5 py-4 sm:grid-cols-2">
               {sections.map((section) => {
                 const isSelected = selectedSection === section.slug;
