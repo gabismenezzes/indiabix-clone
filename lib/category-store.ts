@@ -1,16 +1,10 @@
 import "server-only";
-import { Redis } from "@upstash/redis";
 import { connectMongo } from "./db/mongodb";
 import { Category } from "./db/models";
 import { defaultCategories, type LearningCategory } from "./categories";
+import { CACHE_KEYS, getCached, setCached } from "./cache/redis-cache";
 
-const CACHE_KEY = "indiabix:home-categories:v2";
 const CACHE_SECONDS = 300;
-
-const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN })
-    : null;
 
 async function getMongoCategories(): Promise<LearningCategory[] | null> {
   if (!process.env.MONGODB_URI) return null;
@@ -47,24 +41,12 @@ async function getMongoCategories(): Promise<LearningCategory[] | null> {
 }
 
 export async function getHomeCategories(): Promise<LearningCategory[]> {
-  if (redis) {
-    try {
-      const cached = await redis.get<LearningCategory[]>(CACHE_KEY);
-      if (cached?.length) return cached;
-    } catch (error) {
-      console.error("Could not read the category cache.", error);
-    }
-  }
+  const cached = await getCached<LearningCategory[]>(CACHE_KEYS.homeCategories);
+  if (cached?.length) return cached;
 
   const categories = (await getMongoCategories()) ?? defaultCategories;
 
-  if (redis) {
-    try {
-      await redis.set(CACHE_KEY, categories, { ex: CACHE_SECONDS });
-    } catch (error) {
-      console.error("Could not update the category cache.", error);
-    }
-  }
+  await setCached(CACHE_KEYS.homeCategories, categories, CACHE_SECONDS);
 
   return categories;
 }
