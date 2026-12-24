@@ -1,7 +1,7 @@
 import mongoosePackage from "mongoose";
 const { Schema, model, models } = mongoosePackage;
 import { Redis } from "@upstash/redis";
-import { categorySeeds, topicSeeds, questionSeeds } from "./seed-data.mjs";
+import { categorySeeds, topicSeeds, questionSeeds, sectionSeeds } from "./seed-data.mjs";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
@@ -22,6 +22,7 @@ const topicSchema = new Schema({
   title: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
   description: { type: String, required: true, trim: true, maxlength: 500 },
   category: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
+  sections: { type: [{ slug: String, title: String }], default: [{ slug: "general", title: "General" }] },
 }, { timestamps: true, collection: "topics" });
 topicSchema.index({ category: 1, title: 1 });
 
@@ -33,6 +34,7 @@ const optionSchema = new Schema({
 const questionSchema = new Schema({
   slug: { type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 2, maxlength: 140 },
   topic: { type: Schema.Types.ObjectId, ref: "Topic", required: true, index: true },
+  section: { type: String, required: true, default: "general", trim: true, lowercase: true },
   prompt: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
   options: {
     type: [optionSchema],
@@ -42,13 +44,24 @@ const questionSchema = new Schema({
   answer: { type: String, required: true, trim: true, maxlength: 500 },
   explanation: { type: String, required: true, trim: true, minlength: 10, maxlength: 2000 },
   difficulty: { type: String, enum: ["easy", "medium", "hard"], required: true, default: "medium" },
+  sections: { type: [{ slug: String, title: String }], default: [{ slug: "general", title: "General" }] },
 }, { timestamps: true, collection: "questions" });
 questionSchema.index({ topic: 1, difficulty: 1, createdAt: -1 });
 questionSchema.index({ topic: 1, slug: 1 });
+questionSchema.index({ topic: 1, section: 1, difficulty: 1, createdAt: -1 });
+
+const sectionSchema = new Schema({
+  slug: { type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 2, maxlength: 100 },
+  title: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
+  description: { type: String, required: true, trim: true, maxlength: 500 },
+  topic: { type: Schema.Types.ObjectId, ref: "Topic", required: true, index: true },
+}, { timestamps: true, collection: "sections" });
+sectionSchema.index({ topic: 1, title: 1 });
 
 const Category = models.Category ?? model("Category", categorySchema);
 const Topic = models.Topic ?? model("Topic", topicSchema);
 const Question = models.Question ?? model("Question", questionSchema);
+const Section = models.Section ?? model("Section", sectionSchema);
 
 function slugify(value) {
   return value
@@ -114,6 +127,18 @@ async function ensureCollectionValidation() {
         },
       },
     },
+    sections: {
+      $jsonSchema: {
+        bsonType: "object",
+        required: ["slug", "title", "description", "topic"],
+        properties: {
+          slug: { bsonType: "string", minLength: 2, maxLength: 100 },
+          title: { bsonType: "string", minLength: 2, maxLength: 160 },
+          description: { bsonType: "string", maxLength: 500 },
+          topic: { bsonType: "objectId" },
+        },
+      },
+    },
   };
 
   for (const [collection, validator] of Object.entries(validators)) {
@@ -148,7 +173,7 @@ try {
     minPoolSize: 5,
     maxIdleTimeMS: 300000,
   });
-  await Promise.all([Category.syncIndexes(), Topic.syncIndexes(), Question.syncIndexes()]);
+  await Promise.all([Category.syncIndexes(), Topic.syncIndexes(), Question.syncIndexes(), Section.syncIndexes()]);
   await ensureCollectionValidation();
 
   const categoryMap = new Map();
@@ -168,28 +193,79 @@ try {
 
     const topic = await Topic.findOneAndUpdate(
       { slug: seed.slug },
-      { $set: { slug: seed.slug, title: seed.title, description: seed.description, category: category._id } },
+      { $set: {
+        slug: seed.slug,
+        title: seed.title,
+        description: seed.description,
+        category: category._id,
+        sections: (sectionSeeds[seed.slug] ?? sectionSeeds.general).map((title) => ({ slug: slugify(title), title })),
+      } },
       { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, runValidators: true },
     );
     topicMap.set(seed.slug, topic);
   }
 
   let questionCount = 0;
-  for (const topicSeed of questionSeeds) {
-    const topic = topicMap.get(topicSeed.topicSlug);
-    if (!topic) throw new Error(`Missing topic ${topicSeed.topicSlug} in question seed`);
+  for (const topicSeed of topicSeeds) {
+    const topic = topicMap.get(topicSeed.slug);
+    if (!topic) throw new Error(`Missing topic ${topicSeed.slug}`);
 
-    for (const [index, seed] of topicSeed.questions.entries()) {
+    const source = questionSeeds.find((item) => item.topicSlug === topicSeed.slug);
+    const existing = source?.questions?.slice(0, 5) ?? [];
+
+    const sections = sectionSeeds[topicSeed.slug] ?? sectionSeeds.general;
+    const normalized = [...existing];
+
+    const supplementalPrompts = [
+      `What is the main purpose of studying ${topicSeed.title}?`,
+      `Which skill is most improved by practicing ${topicSeed.title}?`,
+      `Which is the most reliable first step when solving a ${topicSeed.title} problem?`,
+      `How should a learner best apply ${topicSeed.title} in practice?`,
+      `Which practice most effectively checks understanding of ${topicSeed.title}?`,
+    ];
+    const supplementalAnswers = [
+      "Understand the core concepts and apply them correctly",
+      "Analytical reasoning and problem solving",
+      "Identify the given information and the required result",
+      "Use definitions, formulas, and worked examples consistently",
+      "Explain the method and verify the final result",
+    ];
+
+    while (normalized.length < 5) {
+      const index = normalized.length;
+      normalized.push({
+        prompt: supplementalPrompts[index],
+        options: [
+          "Memorise names without understanding",
+          "Ignore definitions and skip explanations",
+          "Avoid checking the answer",
+          "Rush without identifying assumptions",
+          supplementalAnswers[index],
+        ],
+        answer: supplementalAnswers[index],
+        explanation: `${supplementalAnswers[index]} is the strongest and most useful approach for ${topicSeed.title}.`,
+        section: sections[index % sections.length],
+        difficulty: "medium",
+      });
+    }
+
+    const allowedSlugs = [];
+    for (const [index, seed] of normalized.entries()) {
       if (!seed.options.includes(seed.answer)) throw new Error(`Answer mismatch for question: ${seed.prompt}`);
 
-      const questionSlug = `${topicSeed.topicSlug}-${slugify(seed.prompt).slice(0, 70) || index + 1}`;
+      const questionSlug = `${topicSeed.slug}-${slugify(seed.prompt).slice(0, 70) || index + 1}`;
+      allowedSlugs.push(questionSlug);
+
+      const sectionTitle = seed.section ?? sections[index % sections.length];
       const optionTexts = [...seed.options];
       if (optionTexts.length < 5 && !optionTexts.includes("None of these")) optionTexts.push("None of these");
+
       await Question.findOneAndUpdate(
         { slug: questionSlug },
         {
           $set: {
             topic: topic._id,
+            section: slugify(sectionTitle),
             prompt: seed.prompt,
             options: optionTexts.map((text) => ({ text, isCorrect: text === seed.answer })),
             answer: seed.answer,
@@ -201,6 +277,8 @@ try {
       );
       questionCount += 1;
     }
+
+    await Question.deleteMany({ topic: topic._id, slug: { $nin: allowedSlugs } });
   }
 
   await clearCategoryCache();

@@ -7,7 +7,7 @@ export async function getTopicBySlug(topicSlug: string) {
   if (!connection) return null;
   return Topic.findOne(
     { slug: topicSlug },
-    { _id: 0, slug: 1, title: 1, description: 1 },
+    { _id: 0, slug: 1, title: 1, description: 1, sections: 1 },
   ).lean().exec();
 }
 
@@ -28,16 +28,18 @@ export async function getTopicsByCategory(categorySlug: string) {
 
 export async function getQuestionsByTopic(
   topicSlug: string,
-  options: { difficulty?: "easy" | "medium" | "hard"; limit?: number } = {},
+  options: { difficulty?: "easy" | "medium" | "hard"; sections?: string[]; limit?: number } = {},
 ) {
   const connection = await connectMongo();
   if (!connection) return [];
   const topic = await Topic.findOne({ slug: topicSlug }, { _id: 1 }).lean();
   if (!topic) return [];
 
-  const filter = options.difficulty
-    ? { topic: topic._id, difficulty: options.difficulty }
-    : { topic: topic._id };
+  const filter = {
+    topic: topic._id,
+    ...(options.difficulty ? { difficulty: options.difficulty } : {}),
+    ...(options.sections && options.sections.length ? { section: { $in: options.sections } } : {}),
+  };
 
   return Question.find(filter, {
     _id: 0,
@@ -47,6 +49,7 @@ export async function getQuestionsByTopic(
     answer: 1,
     explanation: 1,
     difficulty: 1,
+    section: 1,
   })
     .sort({ createdAt: -1 })
     .limit(Math.min(options.limit ?? 20, 100))

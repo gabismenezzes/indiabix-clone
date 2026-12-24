@@ -26,6 +26,8 @@ export const topicSeeds = [
   { slug: "logical-puzzles", title: "Logical Puzzles", categorySlug: "puzzles", description: "Constraint solving and deduction-based scenarios." },
   { slug: "statistics-basics", title: "Statistics Basics", categorySlug: "data-analytics", description: "Descriptive statistics and probability fundamentals." },
   { slug: "sql-analytics", title: "SQL Analytics", categorySlug: "data-analytics", description: "Aggregations, joins, and analytical SQL practice." },
+  { slug: "heat-transfer", title: "Heat Transfer", categorySlug: "engineering", description: "Conduction, convection, radiation, and thermal system problems." },
+  { slug: "chemical-process", title: "Chemical Process", categorySlug: "engineering", description: "Process fundamentals, reaction conditions, and industrial chemical operations." },
 ];
 
 export const questionSeeds = [
@@ -157,4 +159,35 @@ export const questionSeeds = [
       { prompt: "Which function counts non-NULL values in a column?", options: ["SUM", "COUNT", "AVG", "DISTINCT"], answer: "COUNT", explanation: "COUNT(column_name) counts rows whose selected column value is not NULL." },
     ],
   },
+  {
+    topicSlug: "heat-transfer",
+    questions: [
+      { section: "Section 1", prompt: "Which mode of heat transfer occurs through direct molecular interaction in solids?", options: ["Convection", "Conduction", "Radiation", "Advection", "Evaporation"], answer: "Conduction", explanation: "Conduction transfers heat through direct interaction and vibration of molecules in a material." },
+      { section: "Section 2", prompt: "Which heat-transfer mechanism requires a moving fluid?", options: ["Conduction", "Radiation", "Convection", "Insulation", "Diffusion"], answer: "Convection", explanation: "Convection combines heat conduction with bulk fluid motion." },
+      { section: "Section 3", prompt: "Radiation heat transfer does not require:", options: ["A temperature difference", "Electromagnetic waves", "A material medium", "An emitting surface", "Energy conversion"], answer: "A material medium", explanation: "Thermal radiation can propagate through a vacuum because it travels as electromagnetic waves." },
+      { section: "Section 4", prompt: "The critical radius of insulation for a pipe is given by:", options: ["r = 2k/h", "r = k/h", "r = k/2h", "r = h/k", "r = 2h/k"], answer: "r = k/h", explanation: "For a cylindrical insulation surface, the critical radius is k/h, where k is thermal conductivity and h is convection coefficient." },
+      { section: "Section 5", prompt: "Thermal conductivity is a property that describes:", options: ["Heat capacity", "Resistance to fluid flow", "Ability to conduct heat", "Surface emissivity", "Radiation wavelength"], answer: "Ability to conduct heat", explanation: "Thermal conductivity measures the rate at which a material conducts heat for a given gradient." },
+      { section: "Section 6", prompt: "A black surface is best described as:", options: ["A perfect reflector", "A perfect absorber and emitter", "A transparent surface", "A poor emitter", "An electrical conductor"], answer: "A perfect absorber and emitter", explanation: "An ideal black body absorbs all incident radiation and emits the maximum possible radiation." },
+    ],
+  },
+  {
+    topicSlug: "chemical-process",
+    questions: [
+      { section: "Section 1", prompt: "Oxidation of SO₂ to SO₃ is favoured by:", options: ["low temperature and low pressure", "low temperature and high pressure", "high temperature and low pressure", "high temperature and high pressure", "no change in temperature or pressure"], answer: "low temperature and high pressure", explanation: "The oxidation is exothermic and reduces the gas volume, so lower temperature and higher pressure favour the reaction equilibrium." },
+      { section: "Section 2", prompt: "A catalyst primarily changes:", options: ["The equilibrium constant", "The reaction pathway and rate", "The final product composition", "The enthalpy change", "The total process volume"], answer: "The reaction pathway and rate", explanation: "A catalyst provides an alternative pathway and increases reaction rate without changing equilibrium composition." },
+      { section: "Section 3", prompt: "An equilibrium conversion is most affected by:", options: ["Only the catalyst", "Temperature and pressure", "Only feed pipe diameter", "Only storage capacity", "Only ambient lighting"], answer: "Temperature and pressure", explanation: "Temperature affects reaction equilibrium and pressure affects equilibria involving gas volume changes." },
+      { section: "Section 4", prompt: "A reversible exothermic reaction is generally favoured at:", options: ["High temperature", "Low temperature", "Maximum catalyst loading", "No pressure", "High temperature and pressure"], answer: "Low temperature", explanation: "Lower temperature favours the exothermic direction according to equilibrium behaviour." },
+      { section: "Section 5", prompt: "The primary purpose of a process recycle stream is to:", options: ["Reduce feed conversion", "Reuse unreacted material", "Increase waste generation", "Remove all products", "Eliminate separation"], answer: "Reuse unreacted material", explanation: "Recycle streams return unconverted reactants to the process, improving overall conversion and efficiency." },
+      { section: "Section 6", prompt: "A continuous stirred-tank reactor is commonly modelled as:", options: ["Plug flow", "Perfectly mixed", "Batch with no mixing", "Zero-volume vessel", "Adiabatic piston only"], answer: "Perfectly mixed", explanation: "An ideal CSTR assumes uniform composition throughout the reactor because of complete mixing." },
+    ],
+  },
 ];
+
+export const sectionSeeds = {
+  "arithmetic-aptitude": ["Formulas", "Percentages", "Ratios", "Averages", "Time and Work"],
+  "data-interpretation": ["Tables", "Bar Charts", "Pie Charts", "Line Graphs", "Data Analysis"],
+  "mechanical-engineering": ["Mechanics", "Materials", "Thermodynamics", "Fluid Mechanics", "Manufacturing"],
+  "heat-transfer": ["Section 1", "Section 2", "Section 3", "Section 4", "Section 5", "Section 6"],
+  "chemical-process": ["Section 1", "Section 2", "Section 3", "Section 4", "Section 5", "Section 6"],
+  "general": ["Fundamentals", "Concept Review", "Practice Questions", "Worked Examples"],
+};

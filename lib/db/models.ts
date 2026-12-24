@@ -20,6 +20,11 @@ const topicSchema = new Schema(
     title: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
     description: { type: String, required: true, trim: true, maxlength: 500 },
     category: { type: Schema.Types.ObjectId, ref: "Category", required: true, index: true },
+    sections: {
+      type: [{ slug: { type: String, required: true }, title: { type: String, required: true } }],
+      default: [{ slug: "general", title: "General" }],
+      validate: (value: { slug: string; title: string }[]) => Array.isArray(value) && value.length <= 20,
+    },
   },
   { timestamps: true, collection: "topics", toJSON: { virtuals: true }, toObject: { virtuals: true } },
 );
@@ -39,6 +44,7 @@ const questionSchema = new Schema(
   {
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 2, maxlength: 140 },
     topic: { type: Schema.Types.ObjectId, ref: "Topic", required: true, index: true },
+    section: { type: String, required: true, default: "general", trim: true, lowercase: true, maxlength: 100 },
     prompt: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
     options: {
       type: [optionSchema],
@@ -59,6 +65,7 @@ const questionSchema = new Schema(
 
 questionSchema.index({ topic: 1, difficulty: 1, createdAt: -1 });
 questionSchema.index({ topic: 1, slug: 1 });
+questionSchema.index({ topic: 1, section: 1, difficulty: 1, createdAt: -1 });
 
 export type CategoryDocument = InferSchemaType<typeof categorySchema>;
 export type TopicDocument = InferSchemaType<typeof topicSchema>;
