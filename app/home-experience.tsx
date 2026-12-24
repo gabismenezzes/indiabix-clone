@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -260,14 +261,14 @@ export default function HomeExperience({
                 <ul className="space-y-2">
                   {section.map((item) => (
                     <li key={item.label}>
-                      <a
+                      <Link
                         href={item.label === "Home" ? "/" : item.label === "Aptitude" ? "#practice-categories" : `/topics/${topicSlug(item.label)}`}
                         className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${darkMode ? "text-slate-100 hover:bg-slate-700 hover:text-emerald-300" : "text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"}`}
                       >
                         <item.icon size={18} className="shrink-0 text-[#4caa08]" />
                         {item.label}
                         <ArrowRight size={15} className="ml-auto shrink-0" />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -341,13 +342,13 @@ export default function HomeExperience({
                 <ul className="relative z-10 space-y-[10px]">
                   {matchingItems.map((item) => (
                     <li key={item}>
-                      <a
+                      <Link
                         href={`/topics/${topicSlug(item)}`}
                         className={`inline-flex items-center gap-[9px] text-[16px] leading-6 transition-colors ${darkMode ? "text-slate-200 hover:text-lime-300" : "text-[#172537] hover:text-[#4caa08]"}`}
                       >
                         <ChevronRight size={14} strokeWidth={2.2} className={`shrink-0 ${darkMode ? "text-slate-300" : "text-[#173148]"}`} />
                         <span>{item}</span>
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
