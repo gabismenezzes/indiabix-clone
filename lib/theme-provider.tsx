@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useSyncExternalStore,
+  useState,
   type ReactNode,
 } from "react";
 
@@ -20,11 +20,19 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const darkMode = useSyncExternalStore(
-    subscribeToTheme,
-    getDarkModeSnapshot,
-    getServerThemeSnapshot,
-  );
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    const syncTheme = () => setDarkMode(getDarkModeSnapshot());
+
+    syncTheme();
+    window.addEventListener("indiabix-theme-change", syncTheme);
+    window.addEventListener("storage", syncTheme);
+    return () => {
+      window.removeEventListener("indiabix-theme-change", syncTheme);
+      window.removeEventListener("storage", syncTheme);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
@@ -33,6 +41,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggleDarkMode = useCallback(() => {
     const next = !getDarkModeSnapshot();
     localStorage.setItem(STORAGE_KEY, String(next));
+    setDarkMode(next);
     document.documentElement.dataset.theme = next ? "dark" : "light";
     window.dispatchEvent(new Event("indiabix-theme-change"));
   }, []);
@@ -44,19 +53,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
 function getDarkModeSnapshot() {
   return localStorage.getItem(STORAGE_KEY) === "true";
-}
-
-function getServerThemeSnapshot() {
-  return false;
-}
-
-function subscribeToTheme(onChange: () => void) {
-  window.addEventListener("indiabix-theme-change", onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener("indiabix-theme-change", onChange);
-    window.removeEventListener("storage", onChange);
-  };
 }
 
 export function useDarkMode() {

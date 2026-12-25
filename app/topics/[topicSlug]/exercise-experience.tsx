@@ -39,14 +39,22 @@ export default function ExerciseExperience({
 }) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [showAnswers, setShowAnswers] = useState(false);
+  const [sectionQuery, setSectionQuery] = useState("");
   const [selectedSection, setSelectedSection] = useState<string | null>(
     sections[0]?.slug ?? null
   );
 
   const { darkMode, toggleDarkMode } = useDarkMode();
 
-  const visibleQuestions = selectedSection
-    ? questions.filter((question) => question.section === selectedSection)
+  const filteredSections = sections.filter((section) =>
+    section.title.toLowerCase().includes(sectionQuery.trim().toLowerCase()),
+  );
+  const activeSection =
+    filteredSections.find((section) => section.slug === selectedSection) ??
+    filteredSections[0] ??
+    null;
+  const visibleQuestions = activeSection
+    ? questions.filter((question) => question.section === activeSection.slug)
     : [];
 
   return (
@@ -107,13 +115,28 @@ export default function ExerciseExperience({
 
         {sections.length > 0 && (
           <section className="mb-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-3.5">
-              <Filter size={16} className={darkMode ? "text-slate-300" : "text-slate-500"} />
-              <span className={`text-sm font-medium ${darkMode ? "text-slate-200" : "text-slate-600"}`}>Filter</span>
+            <div className="px-5 py-5">
+              <label
+                className={`flex h-14 items-center gap-3 rounded-lg border px-4 ${
+                  darkMode
+                    ? "border-slate-600 bg-slate-900 text-slate-200"
+                    : "border-slate-300 bg-white text-slate-700"
+                }`}
+              >
+                <Filter size={18} className="shrink-0" />
+                <input
+                  type="search"
+                  aria-label="Filtrar seções"
+                  placeholder="Filtrar"
+                  value={sectionQuery}
+                  onChange={(event) => setSectionQuery(event.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-500"
+                />
+              </label>
             </div>
             <div className="grid grid-cols-1 gap-x-10 gap-y-1 px-5 py-4 sm:grid-cols-2">
-              {sections.map((section) => {
-                const isSelected = selectedSection === section.slug;
+              {filteredSections.map((section) => {
+                const isSelected = activeSection?.slug === section.slug;
 
                 return (
                   <button
@@ -141,17 +164,21 @@ export default function ExerciseExperience({
                   </button>
                 );
               })}
+              {filteredSections.length === 0 && (
+                <p className={`col-span-full py-3 text-center text-sm ${darkMode ? "text-slate-300" : "text-slate-500"}`}>
+                  Nenhuma seção encontrada.
+                </p>
+              )}
             </div>
           </section>
         )}
 
         {/* Título do exercício atual */}
-        {sections.length > 0 && selectedSection && (
+        {activeSection && (
           <h1 className={`mb-6 text-xl font-medium ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
             <span className="font-semibold">Exercise : </span>
             <span className={darkMode ? "text-lime-400" : "text-[#4caa08]"}>
-              {topicTitle} -{" "}
-              {sections.find((s) => s.slug === selectedSection)?.title}
+              {topicTitle} - {activeSection.title}
             </span>
           </h1>
         )}
@@ -166,6 +193,14 @@ export default function ExerciseExperience({
               to <code className="rounded bg-white px-1.5 py-0.5">.env</code>, then
               run <code className="rounded bg-white px-1.5 py-0.5">npm run db:seed</code>{" "}
               and restart the app.
+            </p>
+          </section>
+        ) : !activeSection && sectionQuery.trim() ? (
+          <section className="rounded-xl border border-dashed border-slate-300 bg-white py-16 text-center">
+            <CircleHelp size={34} className="mx-auto mb-3 text-slate-400" />
+            <h2 className="font-semibold">Nenhuma seção encontrada</h2>
+            <p className={`mt-1 text-sm ${darkMode ? "text-slate-300" : "text-slate-500"}`}>
+              Tente outro termo de busca.
             </p>
           </section>
         ) : visibleQuestions.length === 0 ? (
