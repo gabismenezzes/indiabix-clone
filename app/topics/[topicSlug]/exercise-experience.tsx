@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -25,6 +26,88 @@ export type ExerciseQuestion = {
   difficulty: string;
   section: string;
 };
+
+function ZezinhoTopAd() {
+  return (
+    <div
+      role="complementary"
+      aria-label="Anúncio fictício da Zezinho Brinquedos"
+      className="mb-7 grid min-h-[245px] overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 via-orange-50 to-emerald-100 shadow-lg sm:grid-cols-[1.05fr_0.95fr]"
+    >
+      <div className="relative z-10 flex flex-col items-start justify-center p-6 sm:p-8">
+        <span className="mb-3 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-800">
+          Anúncio · loja fictícia
+        </span>
+        <p className="text-sm font-bold uppercase tracking-wide text-orange-700">
+          Zezinho Brinquedos
+        </p>
+        <h2 className="mt-1 text-2xl font-extrabold leading-tight text-slate-900 sm:text-3xl">
+          A imaginação
+          <br />
+          ganha vida!
+        </h2>
+        <p className="mt-3 max-w-sm text-sm leading-6 text-slate-700">
+          Monte, invente e brinque com o Kit Cidade Colorida.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-sm text-slate-600 line-through">R$ 119,90</span>
+          <span className="text-xl font-extrabold text-emerald-800">R$ 89,90</span>
+          <span className="rounded-md bg-emerald-700 px-2 py-1 text-xs font-bold text-white">
+            ZE10 · 10% OFF
+          </span>
+        </div>
+      </div>
+      <div className="relative min-h-[190px] sm:min-h-[245px]">
+        <Image
+          src="/ads/zezinho-playroom.svg"
+          alt="Ilustração 3D original de brinquedos coloridos em uma sala de brincar"
+          fill
+          sizes="(max-width: 640px) 100vw, 40vw"
+          className="object-cover"
+          priority
+        />
+      </div>
+    </div>
+  );
+}
+
+function ZezinhoSideAd() {
+  return (
+    <div
+      className="overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-b from-white to-violet-50 shadow-lg"
+    >
+      <div className="relative h-[220px]">
+        <Image
+          src="/ads/zezinho-robot.svg"
+          alt="Ilustração 3D original de um robô de brinquedo entre blocos coloridos"
+          fill
+          sizes="(max-width: 1024px) 100vw, 30vw"
+          className="object-cover"
+        />
+        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-violet-800 shadow">
+          Brinquedo do mês
+        </span>
+      </div>
+      <div className="p-5">
+        <p className="text-xs font-bold uppercase tracking-wider text-orange-700">
+          Zezinho Brinquedos · oferta fictícia
+        </p>
+        <h2 className="mt-2 text-xl font-extrabold text-slate-900">
+          Robô Zeca
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-slate-600">
+          Um amigo montável para inventar novas aventuras.
+        </p>
+        <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-slate-100 pt-4">
+          <span className="text-sm text-slate-500">Preço de demonstração</span>
+          <span className="whitespace-nowrap text-lg font-extrabold text-violet-800">
+            R$ 59,90
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ExerciseExperience({
   topicTitle,
@@ -97,7 +180,7 @@ export default function ExerciseExperience({
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1100px] px-4 py-8">
+      <div className="mx-auto max-w-[1200px] px-4 py-8">
         <nav
             className={`mb-5 text-sm ${
               darkMode ? "text-slate-400" : "text-slate-500"
@@ -113,6 +196,15 @@ export default function ExerciseExperience({
           </span>
         </nav>
 
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        <ZezinhoTopAd />
+        <aside
+          aria-label="Anúncio lateral da Zezinho Brinquedos"
+          className="min-w-0 lg:row-span-2 lg:sticky lg:top-20"
+        >
+          <ZezinhoSideAd />
+        </aside>
+        <div className="min-w-0 lg:col-start-1">
         {sections.length > 0 && (
           <section className="mb-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div className="px-5 py-5">
@@ -301,6 +393,8 @@ export default function ExerciseExperience({
             </button>
           </div>
         )}
+        </div>
+        </div>
       </div>
     </main>
   );
