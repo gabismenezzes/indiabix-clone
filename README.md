@@ -1,109 +1,53 @@
 # IndiaBIX Clone
 
-## Running the application with questions
+## Getting started
 
-The application uses MongoDB for categories, topics, sections, and MCQ questions. Without the database connection or seed, an exercise page will show `No questions are available yet`.
+1. Install Node.js 20.9 or newer and install dependencies:
 
-### 1. Install and start MongoDB
+   ```powershell
+   npm install
+   ```
 
-Check whether MongoDB is already running:
+2. Start MongoDB locally or use a MongoDB Atlas database, then create the environment file:
 
-```bash
-pgrep -a mongod
-```
+   ```powershell
+   Copy-Item .env.example .env
+   ```
 
-You should see a process ending with `/usr/bin/mongod`. To start MongoDB on Linux:
+   Set `MONGODB_URI` in `.env` to your connection string. The example file uses:
 
-```bash
-sudo systemctl start mongod
-sudo systemctl enable mongod
-```
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/indiabix
+   ```
 
-Confirm the database port:
+3. Seed the database and start the development server:
 
-```bash
-ss -ltnp | grep 27017
-```
+   ```powershell
+   npm run db:seed
+   npm run dev
+   ```
 
-### 2. Create the environment file
+   Open [http://localhost:3000](http://localhost:3000).
 
-```bash
-cp .env.example .env
-```
+The seeder creates 8 categories, 18 topics, and 90 multiple-choice questions (5 per topic). It is safe to run repeatedly. `npm run dev` and `npm run build` also seed automatically before starting/building.
 
-The default local MongoDB connection is:
+## Database seeding
 
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/indiabix
-```
+- Dedicated command: `npm run db:seed`
+- Alias: `npm run seed`
+- Source content: `scripts/seed-data.mjs`
+- Seeder implementation: `scripts/seed.mjs`
+- Full setup, data structure, and repeatability details: [Database seeding guide](docs/database-seeding.md)
 
-For MongoDB Atlas, replace it with the Atlas connection string. Redis variables are optional.
+Exercise examples:
 
-### 3. Seed the database
+- [Chemical Process](http://localhost:3000/topics/chemical-process)
+- [Heat Transfer](http://localhost:3000/topics/heat-transfer)
+- [Arithmetic Aptitude](http://localhost:3000/topics/arithmetic-aptitude)
 
-```bash
-npm run db:seed
-```
+## Production
 
-A successful seed prints:
-
-```text
-Seed complete: 8 categories, 18 topics, 65 questions (65 upserts).
-```
-
-The seeder is repeatable. Stable slugs and `upsert` update existing records instead of creating duplicates.
-
-### 4. Start Next.js
-
-Stop an existing development server before starting a new one:
-
-```bash
-pkill -f "next dev" || true
-npm run dev
-```
-
-`npm run dev` automatically runs `npm run db:seed` before startup. Open:
-
-```text
-http://localhost:3000
-```
-
-Seeded exercise examples:
-
-```text
-http://localhost:3000/topics/chemical-process
-http://localhost:3000/topics/heat-transfer
-http://localhost:3000/topics/arithmetic-aptitude
-```
-
-### Troubleshooting
-
-If `No questions are available yet` appears:
-
-1. Confirm MongoDB is running: `pgrep -a mongod`.
-2. Confirm `.env` contains a valid `MONGODB_URI`.
-3. Run `npm run db:seed`.
-4. Restart Next.js and reload the exercise URL.
-
-If port 3000 is occupied, stop the previous server:
-
-```bash
-pkill -f "next dev" || true
-npm run dev
-```
-
-Production build:
-
-```bash
+```powershell
 npm run build
 npm run start
 ```
-
-## Database structure
-
-- `categories` contains the major learning areas.
-- `topics` references a category and contains sections.
-- `sections` identifies a checklist folder inside a topic.
-- `questions` references a topic and section and stores MCQ options, one correct answer, and an explanation.
-
-The seed script is in `scripts/seed.mjs`, with source data in `scripts/seed-data.mjs`.
