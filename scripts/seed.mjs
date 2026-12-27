@@ -1,7 +1,11 @@
 import mongoosePackage from "mongoose";
 const { Schema, model, models } = mongoosePackage;
+import nextEnv from "@next/env";
 import { Redis } from "@upstash/redis";
 import { categorySeeds, topicSeeds, questionSeeds, sectionSeeds } from "./seed-data.mjs";
+
+const { loadEnvConfig } = nextEnv;
+loadEnvConfig(process.cwd());
 
 function slugify(value) {
   return value
