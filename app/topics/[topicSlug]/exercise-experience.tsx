@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
   CircleHelp,
   CheckCircle2,
   Filter,
@@ -14,6 +16,7 @@ import {
   Share2,
 } from "lucide-react";
 import { useDarkMode } from "../../../lib/use-dark-mode";
+import { isRecord } from "../../../lib/request";
 
 export type ExerciseSection = { slug: string; title: string };
 
@@ -122,12 +125,85 @@ export default function ExerciseExperience({
 }) {
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [showAnswers, setShowAnswers] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [accountNotice, setAccountNotice] = useState("");
   const [sectionQuery, setSectionQuery] = useState("");
   const [selectedSection, setSelectedSection] = useState<string | null>(
     sections[0]?.slug ?? null
   );
 
   const { darkMode, toggleDarkMode } = useDarkMode();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/favorites", { signal: controller.signal })
+      .then(async (response) => {
+        if (response.status === 401) return;
+        const payload: unknown = await response.json();
+        if (!response.ok || !isRecord(payload) || !Array.isArray(payload.favorites)) {
+          setAccountNotice("Could not load your favorite questions.");
+          return;
+        }
+        setFavorites(payload.favorites.filter((slug): slug is string => typeof slug === "string"));
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== "AbortError") {
+          setAccountNotice("Could not connect to load your favorite questions.");
+        }
+      });
+    return () => controller.abort();
+  }, []);
+
+  async function recordAnswer(questionSlug: string, optionIndex: number) {
+    if (selected[questionSlug] === optionIndex) return;
+    setSelected((current) => ({ ...current, [questionSlug]: optionIndex }));
+    setAccountNotice("");
+    try {
+      const response = await fetch("/api/progress/answers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionSlug, optionIndex }),
+      });
+      if (response.status === 401) {
+        setAccountNotice("Sign in to save answers and track your progress.");
+      } else if (!response.ok) {
+        const payload: unknown = await response.json();
+        setAccountNotice(isRecord(payload) && typeof payload.error === "string" ? payload.error : "Could not save your answer.");
+      }
+    } catch (error) {
+      console.error("Could not save the answer.", error);
+      setAccountNotice("Could not save your answer. Check your connection and try again.");
+    }
+  }
+
+  async function toggleFavorite(questionSlug: string) {
+    const nextFavorite = !favorites.includes(questionSlug);
+    setAccountNotice("");
+    try {
+      const response = await fetch("/api/favorites", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionSlug, favorite: nextFavorite }),
+      });
+      if (response.status === 401) {
+        setAccountNotice("Sign in to save favorite questions.");
+        return;
+      }
+      if (!response.ok) {
+        const payload: unknown = await response.json();
+        setAccountNotice(isRecord(payload) && typeof payload.error === "string" ? payload.error : "Could not update favorites.");
+        return;
+      }
+      setFavorites((current) =>
+        nextFavorite
+          ? [...current, questionSlug]
+          : current.filter((slug) => slug !== questionSlug),
+      );
+    } catch (error) {
+      console.error("Could not update the saved question.", error);
+      setAccountNotice("Could not update favorites. Check your connection and try again.");
+    }
+  }
 
   const filteredSections = sections.filter((section) =>
     section.title.toLowerCase().includes(sectionQuery.trim().toLowerCase()),
@@ -195,6 +271,17 @@ export default function ExerciseExperience({
             {topicTitle}
           </span>
         </nav>
+
+        {accountNotice && (
+          <p role="status" className={`mb-5 rounded-lg border px-4 py-3 text-sm ${darkMode ? "border-amber-700 bg-amber-950/40 text-amber-200" : "border-amber-200 bg-amber-50 text-amber-900"}`}>
+            {accountNotice}{" "}
+            {accountNotice.startsWith("Sign in") && (
+              <Link href="/login" className="ml-1 font-semibold underline underline-offset-2">
+                Sign in
+              </Link>
+            )}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <ZezinhoTopAd />
@@ -313,13 +400,22 @@ export default function ExerciseExperience({
                   key={question.slug}
                   className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
                 >
-                  <div className="border-b border-slate-100 px-5 py-4">
+                  <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
                     <p className={`font-semibold leading-7 ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                       <span className="mr-2 text-[#4caa08]">
                         {questionIndex + 1}.
                       </span>
                       {question.prompt}
                     </p>
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(question.slug)}
+                      aria-label={favorites.includes(question.slug) ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                      aria-pressed={favorites.includes(question.slug)}
+                      className={`exercise-icon shrink-0 ${favorites.includes(question.slug) ? "text-[#4caa08]" : darkMode ? "text-slate-300" : "text-slate-600"}`}
+                    >
+                      {favorites.includes(question.slug) ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+                    </button>
                   </div>
                   <div className="space-y-2 px-5 py-4">
                     {question.options.map((option, optionIndex) => {
@@ -333,12 +429,7 @@ export default function ExerciseExperience({
                         <button
                           key={`${question.slug}-${optionIndex}`}
                           type="button"
-                          onClick={() =>
-                            setSelected((current) => ({
-                              ...current,
-                              [question.slug]: optionIndex,
-                            }))
-                          }
+                          onClick={() => recordAnswer(question.slug, optionIndex)}
                           className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[15px] transition ${
                             isCorrect && reveal
                               ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"

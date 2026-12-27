@@ -67,6 +67,65 @@ questionSchema.index({ topic: 1, difficulty: 1, createdAt: -1 });
 questionSchema.index({ topic: 1, slug: 1 });
 questionSchema.index({ topic: 1, section: 1, difficulty: 1, createdAt: -1 });
 
+const userSchema = new Schema(
+  {
+    username: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+      minlength: 3,
+      maxlength: 24,
+      match: /^[a-z0-9_]+$/,
+    },
+    displayName: { type: String, required: true, trim: true, minlength: 2, maxlength: 80 },
+    passwordHash: { type: String, required: true, select: false },
+    email: { type: String, default: "", trim: true, lowercase: true, maxlength: 254 },
+    phone: { type: String, default: "", trim: true, maxlength: 30 },
+    gender: { type: String, default: "", trim: true, maxlength: 40 },
+    birthDate: { type: String, default: "", trim: true, maxlength: 10 },
+    city: { type: String, default: "", trim: true, maxlength: 100 },
+    country: { type: String, default: "", trim: true, maxlength: 100 },
+    bio: { type: String, default: "", trim: true, maxlength: 500 },
+    role: { type: String, default: "student", enum: ["student"] },
+  },
+  { timestamps: true, collection: "users" },
+);
+
+const sessionSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    tokenHash: { type: String, required: true, unique: true },
+    expiresAt: { type: Date, required: true },
+  },
+  { timestamps: true, collection: "sessions" },
+);
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const attemptSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    questionSlug: { type: String, required: true, trim: true, lowercase: true },
+    topicSlug: { type: String, required: true, trim: true, lowercase: true },
+    selectedOption: { type: Number, required: true, min: 0 },
+    isCorrect: { type: Boolean, required: true },
+  },
+  { timestamps: true, collection: "questionAttempts" },
+);
+attemptSchema.index({ userId: 1, createdAt: -1 });
+attemptSchema.index({ userId: 1, topicSlug: 1 });
+
+const favoriteSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    questionSlug: { type: String, required: true, trim: true, lowercase: true },
+    topicSlug: { type: String, required: true, trim: true, lowercase: true },
+  },
+  { timestamps: true, collection: "favorites" },
+);
+favoriteSchema.index({ userId: 1, questionSlug: 1 }, { unique: true });
+
 export type CategoryDocument = InferSchemaType<typeof categorySchema>;
 export type TopicDocument = InferSchemaType<typeof topicSchema>;
 export type QuestionDocument = InferSchemaType<typeof questionSchema>;
@@ -74,3 +133,7 @@ export type QuestionDocument = InferSchemaType<typeof questionSchema>;
 export const Category = models.Category ?? model("Category", categorySchema);
 export const Topic = models.Topic ?? model("Topic", topicSchema);
 export const Question = models.Question ?? model("Question", questionSchema);
+export const User = models.User ?? model("User", userSchema);
+export const Session = models.Session ?? model("Session", sessionSchema);
+export const QuestionAttempt = models.QuestionAttempt ?? model("QuestionAttempt", attemptSchema);
+export const Favorite = models.Favorite ?? model("Favorite", favoriteSchema);

@@ -37,6 +37,7 @@ import {
   Share2,
   Sigma,
   Terminal,
+  UserRound,
   UsersRound,
   Wrench,
   X,
@@ -114,6 +115,7 @@ export default function HomeExperience({
   const [menuOpen, setMenuOpen] = useState(true);
   const { darkMode, toggleDarkMode } = useDarkMode();
   const [notice, setNotice] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
 
   const visibleCategories = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -155,6 +157,31 @@ export default function HomeExperience({
       document.documentElement.classList.remove("reveal-ready");
     };
   }, [visibleCategories]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/auth/me", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const result: unknown = await response.json();
+        if (
+          typeof result === "object" &&
+          result !== null &&
+          "user" in result &&
+          typeof result.user === "object" &&
+          result.user !== null
+        ) {
+          setSignedIn(true);
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== "AbortError") {
+          console.error("Could not check the current account.", error);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
 
   async function sharePage() {
     try {
@@ -219,9 +246,9 @@ export default function HomeExperience({
           >
             <Contrast size={21} strokeWidth={1.8} />
           </button>
-          <button aria-label="Sign in" className={`icon-button ${darkMode ? "text-slate-100 hover:bg-slate-700" : ""}`}>
-            <LogIn size={20} strokeWidth={2.2} />
-          </button>
+          <Link href={signedIn ? "/profile" : "/login"} aria-label={signedIn ? "My account" : "Sign in"} className={`icon-button ${darkMode ? "text-slate-100 hover:bg-slate-700" : ""}`}>
+            {signedIn ? <UserRound size={20} strokeWidth={2.2} /> : <LogIn size={20} strokeWidth={2.2} />}
+          </Link>
         </div>
       </header>
 
