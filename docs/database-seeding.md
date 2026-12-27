@@ -1,6 +1,6 @@
 # Database seeding
 
-The question bank is stored in MongoDB. Start a local MongoDB service or provide a MongoDB Atlas connection string before running the seeder.
+The question bank is stored in the IndiaBIX MongoDB Atlas database. Configure its connection string before running the seeder.
 
 ## Configure the connection
 
@@ -10,13 +10,13 @@ From the project root, create `.env` from the example:
 Copy-Item .env.example .env
 ```
 
-Set `MONGODB_URI` in `.env`. For a local MongoDB instance, the default is:
+Set `MONGODB_URI` in `.env` to the Atlas connection string. Replace `<db_password>` with the database user's password:
 
 ```env
-MONGODB_URI=mongodb://127.0.0.1:27017/indiabix
+MONGODB_URI=mongodb+srv://mariagabriellasilvamenezes_db_user:<db_password>@cluster0.lhqxqcu.mongodb.net/indiabix?retryWrites=true&w=majority
 ```
 
-For MongoDB Atlas, use the connection string for your database. Keep credentials in `.env`; do not commit that file.
+If the password contains URI-reserved characters, percent-encode them. Keep the real password in `.env`; do not commit that file.
 
 ## Run the seeder
 
@@ -50,5 +50,5 @@ The script verifies that every seeded topic has exactly five questions and that 
 ## Troubleshooting
 
 - If the command reports missing `MONGODB_URI`, create `.env` and set the connection string.
-- If MongoDB cannot be reached, check that the local service is running or that the Atlas URI, network access, and credentials are correct.
+- If MongoDB cannot be reached, check that the Atlas URI, network access, and credentials are correct.
 - If a question page has no questions, run `npm run db:seed` and reload the page.
